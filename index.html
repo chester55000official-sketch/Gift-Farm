@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Gift Farm — Кейсы & Апгрейдер</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="public/style.css" />
+</head>
+<body>
+    <!-- Верхнее всплывающее уведомление (Toast) -->
+    <div id="toast-container"></div>
+
+    <!-- Шапка приложения (клик переводит в Кейсы) -->
+    <header class="top-header">
+        <div class="brand-block" onclick="goToCasesTab()" title="Перейти к кейсам">
+            <div class="brand-logo">
+                <img src="img/star.png" alt="Star" />
+            </div>
+            <div class="brand-text-wrap">
+                <h1 class="brand-title">Gift Farm</h1>
+                <span class="brand-badge">STARS EDITION</span>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <div class="balance-pill" onclick="openDepositModal()">
+                <img src="img/star.png" class="currency-icon" alt="Star" />
+                <span id="user-balance" class="balance-value">0</span>
+                <button class="plus-btn" type="button">+</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Топ дня (24ч) и Живая лента дропов (исчезают через 1 минуту) -->
+    <section class="drops-dashboard">
+        <!-- ТОП ДНЯ -->
+        <div id="top-day-card" class="top-day-card">
+            <div class="top-day-left">
+                <img id="top-day-img" src="img/cup.png" class="top-day-img" alt="Top" />
+                <div>
+                    <div class="top-day-badge">👑 ТОП ДНЯ (24Ч)</div>
+                    <div id="top-day-name" class="top-day-name">Чемпионский Кубок</div>
+                    <div id="top-day-user" class="top-day-user">@lucky_king • осталось 23ч 59м</div>
+                </div>
+            </div>
+            <div class="top-day-price">
+                <img src="img/star.png" class="currency-icon" alt="Star" />
+                <span id="top-day-price-val">100</span>
+            </div>
+        </div>
+
+        <!-- LIVE ДРОПЫ (пропадают через 60 сек) -->
+        <div class="live-feed-box">
+            <div class="live-header-row">
+                <div class="live-indicator">
+                    <span class="pulse-dot"></span>
+                    <span>LIVE ДРОПЫ</span>
+                </div>
+                <span class="live-caption">ИСЧЕЗАЮТ ЧЕРЕЗ 1 МИНУТУ</span>
+            </div>
+            <div id="live-drops-track" class="live-drops-strip"></div>
+        </div>
+    </section>
+
+    <!-- Основной контент вкладок -->
+    <main class="main-container">
+        <!-- ВКЛАДКА 1: КЕЙСЫ -->
+        <section id="tab-cases" class="tab-view active">
+            <div class="hero-banner">
+                <div class="hero-glow"></div>
+                <div class="hero-content">
+                    <span class="hero-eyebrow">TELEGRAM GIFTS & STARS</span>
+                    <h2 class="rich-heading">
+                        ОТКРЫВАЙ КЕЙСЫ.<br>
+                        <span class="gradient-text-amber">ЗАБИРАЙ ЛЕГЕНДЫ.</span>
+                    </h2>
+                    <p class="hero-subtitle">Моментальный вывод редких подарков Telegram и умножение баланса в Апгрейдере.</p>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h3 class="section-title">БЕСПЛАТНЫЕ БОНУСЫ</h3>
+                <span class="section-pill">FREE</span>
+            </div>
+            <div id="free-cases-grid" class="cases-grid"></div>
+
+            <div class="section-header" style="margin-top: 26px;">
+                <h3 class="section-title">ПРЕМИУМ КЕЙСЫ</h3>
+                <span class="section-pill">STARS</span>
+            </div>
+            <div id="paid-cases-grid" class="cases-grid"></div>
+        </section>
+
+        <!-- ВКЛАДКА 2: АПГРЕЙДЕР (в стиле фото 4) -->
+        <section id="tab-upgrade" class="tab-view">
+            <div class="section-header">
+                <div>
+                    <h2 class="rich-heading-sm">АПГРЕЙДЕР <span class="gradient-text-violet">ПОДАРКОВ</span></h2>
+                    <p class="muted-text">Выбери свой предмет и цель для прокачки</p>
+                </div>
+            </div>
+
+            <div class="upgrade-arena">
+                <div class="upgrade-slots">
+                    <!-- Слот 1: Твой предмет -->
+                    <div id="upgrade-source-slot" class="upgrade-slot">
+                        <span class="slot-label">Твой предмет</span>
+                        <div class="chevron-stack">
+                            <span class="chev-down"></span>
+                            <span class="chev-down" style="opacity:0.6"></span>
+                            <span class="chev-down" style="opacity:0.3"></span>
+                        </div>
+                        <div class="slot-empty">Выбери ниже</div>
+                    </div>
+
+                    <!-- Центр: Колесо шанса -->
+                    <div class="upgrade-wheel-box">
+                        <svg class="progress-ring" width="144" height="144" viewBox="0 0 144 144">
+                            <circle class="progress-ring-bg" cx="72" cy="72" r="60" />
+                            <circle id="upgrade-ring-fill" class="progress-ring-fill" cx="72" cy="72" r="60" />
+                        </svg>
+                        <div id="upgrade-pointer-orbit" class="upgrade-pointer-orbit">
+                            <div class="upgrade-pointer">▲</div>
+                        </div>
+                        <div class="wheel-center">
+                            <span id="upgrade-chance-text" class="chance-big">0%</span>
+                            <span class="chance-sub">ШАНС</span>
+                        </div>
+                    </div>
+
+                    <!-- Слот 2: Цель апгрейда -->
+                    <div id="upgrade-target-slot" class="upgrade-slot">
+                        <span class="slot-label">Цель апгрейда</span>
+                        <div class="chevron-stack">
+                            <span class="chev-up" style="opacity:0.3"></span>
+                            <span class="chev-up" style="opacity:0.6"></span>
+                            <span class="chev-up"></span>
+                        </div>
+                        <div class="slot-empty">Выбери цель</div>
+                    </div>
+                </div>
+
+                <!-- Быстрый выбор коэффициента / шанса -->
+                <div class="upgrade-quick-bar">
+                    <button type="button" class="quick-btn" onclick="quickPickByMult(2)">x2</button>
+                    <button type="button" class="quick-btn" onclick="quickPickByMult(4)">x4</button>
+                    <button type="button" class="quick-btn" onclick="quickPickByChance(35)">35%</button>
+                    <button type="button" class="quick-btn" onclick="quickPickByChance(55)">55%</button>
+                    <button type="button" class="quick-btn" onclick="quickPickByChance(75)">75%</button>
+                </div>
+
+                <button id="btn-run-upgrade" class="primary-action-btn" disabled onclick="runUpgrade()">
+                    УЛУЧШИТЬ ПОДАРОК
+                </button>
+            </div>
+
+            <div class="upgrade-selectors">
+                <div class="selector-col">
+                    <h4 class="selector-title">1. ВАШ ИНВЕНТАРЬ</h4>
+                    <div id="upgrade-my-items" class="mini-items-grid"></div>
+                </div>
+                <div class="selector-col">
+                    <h4 class="selector-title">2. ЖЕЛАЕМЫЙ ПОДАРОК</h4>
+                    <div id="upgrade-target-items" class="mini-items-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 3: ПРОФИЛЬ И ИНВЕНТАРЬ -->
+        <section id="tab-profile" class="tab-view">
+            <div class="profile-card">
+                <div class="profile-top">
+                    <img id="profile-avatar" class="profile-avatar" src="img/bear.png" alt="Avatar" />
+                    <div class="profile-info">
+                        <div class="profile-name-row">
+                            <h2 id="profile-name" class="profile-name">Загрузка...</h2>
+                            <span id="admin-badge" class="admin-tag hidden">ADMIN</span>
+                        </div>
+                        <p id="profile-username" class="profile-username">@username</p>
+                        <p id="profile-id" class="profile-id">ID: 000000</p>
+                    </div>
+                </div>
+
+                <!-- Статистика игрока -->
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <span id="stat-cases" class="stat-num">0</span>
+                        <span class="stat-lbl">Кейсов открыто</span>
+                    </div>
+                    <div class="stat-box">
+                        <span id="stat-upgrades" class="stat-num">0</span>
+                        <span class="stat-lbl">Апгрейдов</span>
+                    </div>
+                    <div class="stat-box">
+                        <span id="stat-withdraws" class="stat-num">0</span>
+                        <span class="stat-lbl">Выводов</span>
+                    </div>
+                </div>
+
+                <!-- Промокод на токены -->
+                <div class="promo-box">
+                    <input id="promo-input" type="text" class="styled-input" placeholder="Промокод (напр. START100)..." />
+                    <button class="secondary-btn" onclick="redeemPromo()">ВВОД</button>
+                </div>
+
+                <!-- Кнопка Админ-панели -->
+                <button id="btn-open-admin" class="admin-panel-btn hidden" onclick="openAdminModal()">
+                    ⚡ ПАНЕЛЬ АДМИНИСТРАТОРА
+                </button>
+            </div>
+
+            <div class="section-header" style="margin-top: 24px;">
+                <h3 class="section-title">МОЙ ИНВЕНТАРЬ</h3>
+                <span id="inventory-count" class="section-pill">0 шт.</span>
+            </div>
+            <div id="inventory-grid" class="inventory-grid"></div>
+        </section>
+    </main>
+
+    <!-- Нижняя навигация -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-tab="cases" onclick="switchTab('cases', this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <rect x="3" y="8" width="18" height="13" rx="2"/>
+                <path d="M12 8V21M3 12H21M7.5 8C6.1 8 5 6.9 5 5.5C5 4.1 6.1 3 7.5 3C9.5 3 12 8 12 8C12 8 14.5 3 16.5 3C17.9 3 19 4.1 19 5.5C19 6.9 17.9 8 16.5 8"/>
+            </svg>
+            <span>Кейсы</span>
+        </button>
+
+        <button class="nav-item" data-tab="upgrade" onclick="switchTab('upgrade', this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M12 19V5M5 12L12 5L19 12"/>
+            </svg>
+            <span>Апгрейд</span>
+        </button>
+
+        <button class="nav-item" onclick="openDepositModal()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+            <span>Пополнить</span>
+        </button>
+
+        <button class="nav-item" data-tab="profile" onclick="switchTab('profile', this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 20C4 16.6863 7.58172 14 12 14C16.4183 14 20 16.6863 20 20"/>
+            </svg>
+            <span>Профиль</span>
+        </button>
+    </nav>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ПОПОЛНЕНИЕ TELEGRAM STARS -->
+    <div id="modal-deposit" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="rich-heading-sm">ПОПОЛНЕНИЕ <span class="gradient-text-amber">STARS</span></h3>
+                <button class="close-btn" onclick="closeModal('modal-deposit')">✕</button>
+            </div>
+            <p class="muted-text" style="margin-bottom: 14px;">
+                После нажатия «Перейти к оплате» бот пришлёт счёт на оплату Telegram Stars в личные сообщения (если настроен токен бота).
+            </p>
+
+            <label class="input-label">КОЛИЧЕСТВО ЗВЁЗД</label>
+            <input id="deposit-amount" type="number" class="styled-input large-input" placeholder="Пример: 250" min="1" value="100" />
+
+            <label class="input-label" style="margin-top: 14px;">ПРОМОКОД (КОД АВТОРА)</label>
+            <input id="deposit-creator-code" type="text" class="styled-input" placeholder="Например: Ghost" />
+
+            <button class="primary-action-btn" style="margin-top: 20px;" onclick="submitStarsDeposit()">
+                <img src="img/star.png" class="currency-icon" alt="Star" /> ПЕРЕЙТИ К ОПЛАТЕ ЗВЁЗДАМИ
+            </button>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ОТКРЫТИЕ КЕЙСА (РУЛЕТКА КАК НА ФОТО 2) -->
+    <div id="modal-case" class="modal-backdrop hidden">
+        <div class="modal-card modal-wide">
+            <div class="modal-header">
+                <h3 id="case-modal-title" class="rich-heading-sm">Кейс</h3>
+                <button class="close-btn" onclick="closeModal('modal-case')">✕</button>
+            </div>
+
+            <div id="case-special-box" class="special-condition-box hidden"></div>
+
+            <div id="roulette-container" class="roulette-wrapper">
+                <div class="roulette-center-box"></div>
+                <div id="roulette-strip" class="roulette-strip"></div>
+            </div>
+
+            <button id="btn-spin-case" class="primary-action-btn" onclick="spinCurrentCase()">
+                ОТКРЫТЬ КЕЙС
+            </button>
+
+            <div style="margin-top: 18px;">
+                <span class="input-label">ВОЗМОЖНЫЙ ДРОП:</span>
+                <div id="case-contents-list" class="case-contents-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: АДМИН ПАНЕЛЬ -->
+    <div id="modal-admin" class="modal-backdrop hidden">
+        <div class="modal-card modal-wide">
+            <div class="modal-header">
+                <h3 class="rich-heading-sm">АДМИН <span class="gradient-text-violet">ПАНЕЛЬ</span></h3>
+                <button class="close-btn" onclick="closeModal('modal-admin')">✕</button>
+            </div>
+
+            <div class="admin-section">
+                <h4>1. ВЫДАТЬ STARCOINS</h4>
+                <div class="admin-row">
+                    <input id="adm-coin-uid" type="number" class="styled-input" placeholder="ID (пусто = себе)" />
+                    <input id="adm-coin-amount" type="number" class="styled-input" placeholder="Сумма (напр. 1000)" />
+                    <button class="secondary-btn" onclick="adminGiveCoins()">ВЫДАТЬ</button>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h4>2. СОЗДАТЬ ПРОМОКОД НА ТОКЕНЫ</h4>
+                <div class="admin-row">
+                    <input id="adm-promo-code" type="text" class="styled-input" placeholder="Код (напр. BONUS100)" />
+                    <input id="adm-promo-val" type="number" class="styled-input" placeholder="Токены" />
+                    <input id="adm-promo-uses" type="number" class="styled-input" placeholder="Активаций" />
+                    <button class="secondary-btn" onclick="adminCreatePromo()">СОЗДАТЬ</button>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h4>3. СОЗДАТЬ КОД АВТОРА (% К ПОПОЛНЕНИЮ)</h4>
+                <div class="admin-row">
+                    <input id="adm-creator-code" type="text" class="styled-input" placeholder="Код (напр. Ghost)" />
+                    <input id="adm-creator-pct" type="number" class="styled-input" placeholder="Процент (напр. 15)" />
+                    <button class="secondary-btn" onclick="adminCreateCreator()">СОХРАНИТЬ</button>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h4>ПОСЛЕДНИЕ ЗАЯВКИ НА ВЫВОД</h4>
+                <div id="admin-withdrawals-list" class="admin-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="public/config.js"></script>
+    <script src="public/app.js"></script>
+</body>
+</html>
