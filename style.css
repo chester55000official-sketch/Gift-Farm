@@ -10,3 +10,18 @@
 
 /* Top drop: rolling 24-hour leaderboard */
 .top-drop-player{font-size:9px;color:#c5cee3;margin-top:8px;font-weight:800}.top-drop-foot{font-size:8px;color:#ffcf61;margin-top:6px}.top-drop-card{position:relative}.top-drop-card .top-drop-player{overflow-wrap:anywhere}
+/* Шрифт Unbounded для заголовков */
+h1,h2,h3,.brand,.case-label,.overline,.heading-chip{font-family:'Unbounded',sans-serif}
+/* Новые кейсы */
+.case-sweet{background:linear-gradient(160deg,#3b1d2e,#1d1420)}
+.case-sweet .art-glow{background:radial-gradient(circle,#ff9ec6 0%,transparent 70%)}
+.label-sweet{background:linear-gradient(90deg,#ff7eb3,#ffb3d1);color:#3d1025}
+.case-love{background:linear-gradient(160deg,#3d1530,#221020)}
+.case-love .art-glow{background:radial-gradient(circle,#ff5f9e 0%,transparent 70%)}
+.label-love{background:linear-gradient(90deg,#ff4d8d,#c86bff);color:#fff}
+.case-rich{background:linear-gradient(160deg,#2e2410,#1c1608)}
+.case-rich .art-glow{background:radial-gradient(circle,#ffd34d 0%,transparent 70%)}
+.label-rich{background:linear-gradient(90deg,#f7b733,#fc4a1a);color:#2a1a00}
+.detail-sweet{background:linear-gradient(140deg,#43182f,#191223)}
+.detail-love{background:linear-gradient(140deg,#4a1230,#1c0f22)}
+.detail-rich{background:linear-gradient(140deg,#3a2a0a,#171208)}
