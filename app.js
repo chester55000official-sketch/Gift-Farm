@@ -10,10 +10,16 @@ const items=[
  {id:"s8",name:"8 звёзд",price:8,img:"star.png"},
  {id:"s10",name:"10 звёзд",price:10,img:"star.png"},
  {id:"bear",name:"Мишка",price:7,img:"bear.png"},
+ {id:"cake",name:"Торт",price:65,img:"cake.png"},
+ {id:"bunny",name:"Желейный зайка",price:85,img:"bunny.png"},
+ {id:"locket",name:"Медальон-сердце",price:120,img:"locket.png"},
+ {id:"chimp",name:"Обезьянка",price:180,img:"chimp.png"},
  {id:"rocket",name:"Ракета",price:35,img:"rocket.png"},
  {id:"gift",name:"Подарок",price:60,img:"gift.png"},
  {id:"trophy",name:"Кубок",price:120,img:"trophy.png"},
- {id:"diamond",name:"Алмаз",price:250,img:"diamond.png"}
+ {id:"signet",name:"Перстень",price:250,img:"signet.png"},
+ {id:"diamond",name:"Алмаз",price:250,img:"diamond.png"},
+ {id:"ring",name:"Кольцо с жемчугом",price:400,img:"ring.png"}
 ];
 let state={balance:0,cases:0,upgrades:0,withdrawals:0,inventory:[],drops:[],activity:[],promos:[],referrals:0,refCases:0};
 let user={id:"demo",first_name:"Игрок",last_name:"",username:"telegram_user",photo_url:""};
