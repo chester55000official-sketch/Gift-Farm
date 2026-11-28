@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111426"><title>Gift Farm — Telegram Gifts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">G</span><span>GIFT<span class="gold">FARM</span></span></div>
+    <div class="user-mini"><img id="sideAvatar" src="assets/bear.png"><div><b id="sideName">Игрок</b><small>Участник Gift Farm</small></div></div>
+    <nav>
+      <button class="nav active" data-page="cases">▦ <span>Кейсы</span></button>
+      <button class="nav" data-page="upgrade">↗ <span>Апгрейдер</span></button>
+      <button class="nav" data-page="inventory">▣ <span>Инвентарь</span></button>
+      <button class="nav" data-page="referrals">♧ <span>Рефералы</span></button>
+      <button class="nav" data-page="profile">◉ <span>Профиль</span></button>
+      <button class="nav hidden" id="adminNav" data-page="admin">⚙ <span>Админ-панель</span></button>
+    </nav>
+    <div class="sidebar-bottom"><div class="online-dot"></div> Система работает <small>Gift Farm v1.0</small></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="mobile-brand">GIFT<span class="gold">FARM</span></div>
+      <div class="top-actions"><div class="balance"><img src="assets/star.png"><b id="balance">0</b><small>Звёзд</small></div><button class="primary small" id="depositTop">＋ Пополнить</button></div>
+    </header>
+
+    <section class="page active" id="page-cases">
+      <div class="hero">
+        <div><div class="eyebrow"><span class="pulse"></span> GIFT FARM • CASE BATTLE</div><h1>Открывай кейсы.<br><span class="gold">Лови подарки.</span></h1><p>Испытай удачу и забери редкие Telegram-подарки.</p><button class="primary" onclick="openCase('free')">Открыть бесплатный кейс <span>→</span></button></div>
+        <div class="hero-art"><div class="orbit o1"></div><div class="orbit o2"></div><img src="assets/gift.png" alt="Подарок"><div class="hero-chip">✦ LUCKY DROP</div></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><small>Открыто кейсов</small><b id="statCases">0</b><span>▦</span></div>
+        <div class="stat-card"><small>Апгрейдов</small><b id="statUpgrades">0</b><span>↗</span></div>
+        <div class="stat-card"><small>Лучший дроп за 24ч</small><b id="bestDrop">—</b><span>♛</span></div>
+      </div>
+      <div class="section-head"><div><div class="eyebrow">ВЫБИРАЙ СВОЙ ШАНС</div><h2>Популярные кейсы</h2></div><span class="muted">Обновляются регулярно</span></div>
+      <div class="case-grid">
+        <article class="case-card featured"><div class="case-tag">БЕСПЛАТНО</div><div class="case-img"><img src="assets/bear.png"></div><h3>За Ник</h3><p>Добавь @GiftFarmDep_bot в имя профиля</p><div class="case-foot"><span>Бесплатно</span><button class="primary small" onclick="openCase('free')">Открыть</button></div></article>
+        <article class="case-card"><div class="case-tag purple">РЕФЕРАЛЬНЫЙ</div><div class="case-img"><img src="assets/gift.png"></div><h3>Для друзей</h3><p>Приглашай друзей и получай кейсы</p><div class="case-foot"><span>1 приглашение</span><button class="primary small" onclick="go('referrals')">Получить</button></div></article>
+        <article class="case-card"><div class="case-tag blue">ТЕСТОВЫЙ</div><div class="case-img"><img src="assets/rocket.png"></div><h3>Ракетный</h3><p>Проверь свою удачу в полёте</p><div class="case-foot"><span><img src="assets/star.png"> 25</span><button class="primary small" onclick="openCase('rocket')">Открыть</button></div></article>
+        <article class="case-card"><div class="case-tag orange">РЕДКИЙ</div><div class="case-img"><img src="assets/trophy.png"></div><h3>Золотой кубок</h3><p>Кейс для настоящих чемпионов</p><div class="case-foot"><span><img src="assets/star.png"> 50</span><button class="primary small" onclick="openCase('gold')">Открыть</button></div></article>
+      </div>
+      <div class="section-head lower"><div><div class="eyebrow">LIVE DROP</div><h2>Последние дропы</h2></div><span class="live-label"><i></i> LIVE • 60 СЕК</span></div>
+      <div class="drop-layout"><div class="drops-list" id="dropsList"><div class="empty">Пока нет дропов. Стань первым!</div></div><div class="best-card"><div class="eyebrow">ТОП ДРОП ЗА 24 ЧАСА</div><div class="best-art"><img id="bestImage" src="assets/diamond.png"></div><h3 id="bestName">Ожидаем дроп</h3><div class="best-price" id="bestPrice">— ⭐</div><small>Самый дорогой предмет за последние 24 часа</small></div></div>
+    </section>
+
+    <section class="page" id="page-upgrade">
+      <div class="section-head"><div><div class="eyebrow">RISK & REWARD</div><h1>Апгрейдер</h1><p class="muted">Поменяй предметы на шанс получить что-то дороже.</p></div></div>
+      <div class="upgrade-board">
+        <div class="upgrade-side"><h3>Выбери предмет</h3><div class="pick-zone" id="upgradeSource"><span>◇</span><small>Выбери предмет из инвентаря</small></div></div>
+        <div class="chance"><div class="chance-ring"><b id="chanceValue">0%</b><small>ШАНС</small></div><div class="chance-arrow">▲</div></div>
+        <div class="upgrade-side"><h3>Выбери цель</h3><div class="pick-zone target" id="upgradeTarget"><span>✦</span><small>Выбери желаемый предмет</small></div></div>
+        <div class="upgrade-controls"><button class="primary" id="upgradeButton" disabled>↗ Улучшить</button><div class="multipliers"><button data-mult="2">×2</button><button data-mult="4">×4</button><button data-mult="8">×8</button><button data-mult="0.35">35%</button><button data-mult="0.55">55%</button><button data-mult="0.75">75%</button></div></div>
+      </div>
+      <div class="two-panels"><div class="panel"><h3>Мои предметы</h3><div class="item-grid" id="upgradeInventory"></div></div><div class="panel"><h3>Выберите цель</h3><div class="item-grid" id="targetItems"></div></div></div>
+    </section>
+
+    <section class="page" id="page-inventory"><div class="section-head"><div><div class="eyebrow">YOUR COLLECTION</div><h1>Инвентарь</h1><p class="muted">Все твои выигранные подарки в одном месте.</p></div></div><div class="panel"><div class="inventory-grid" id="inventoryGrid"></div></div></section>
+
+    <section class="page" id="page-referrals"><div class="section-head"><div><div class="eyebrow">INVITE & EARN</div><h1>Реферальная программа</h1><p class="muted">Приглашай друзей — получай реферальные кейсы за их первые открытия.</p></div></div><div class="ref-card"><div><div class="eyebrow">ТВОЯ ПЕРСОНАЛЬНАЯ ССЫЛКА</div><h2>Больше друзей.<br><span class="gold">Больше подарков.</span></h2><p>Друг должен перейти по ссылке и открыть любой кейс.</p><div class="copy-line"><input id="refLink" readonly value="Ссылка появится после запуска в Telegram"><button class="primary small" id="copyRef">Копировать</button></div></div><div class="ref-visual">♧</div></div><div class="stats-row"><div class="stat-card"><small>Приглашено друзей</small><b id="refCount">0</b></div><div class="stat-card"><small>Реферальных кейсов</small><b id="refCases">0</b></div></div></section>
+
+    <section class="page" id="page-profile"><div class="profile-head"><img id="profileAvatar" src="assets/bear.png"><div><div class="eyebrow">PLAYER PROFILE</div><h1 id="profileName">Игрок</h1><p class="muted" id="profileUsername">@telegram_user</p></div><button class="outline" id="editProfile">Обновить данные</button></div><div class="stats-row profile-stats"><div class="stat-card"><small>Открыто кейсов</small><b id="pCases">0</b></div><div class="stat-card"><small>Апгрейдов</small><b id="pUpgrades">0</b></div><div class="stat-card"><small>Выводов</small><b id="pWithdrawals">0</b></div><div class="stat-card"><small>Предметов</small><b id="pItems">0</b></div></div><div class="panel"><h3>Последняя активность</h3><div id="activity" class="activity-list">Пока нет активности.</div></div></section>
+
+    <section class="page" id="page-admin"><div class="section-head"><div><div class="eyebrow">PRIVATE CONTROL</div><h1>Админ-панель</h1><p class="muted">Доступ только для владельца.</p></div><span class="admin-pill">ADMIN</span></div><div class="admin-grid"><div class="panel"><h3>Создать промокод</h3><label>Промокод</label><input id="promoCode" placeholder="Например GHOST"><label>Бонус, звёзд</label><input id="promoAmount" type="number" min="1" placeholder="549"><label>Количество активаций</label><input id="promoUses" type="number" min="1" placeholder="100"><button class="primary full" id="createPromo">Создать промокод</button><div id="promoMessage" class="muted"></div></div><div class="panel"><h3>Созданные промокоды</h3><div id="promoList">Пока нет промокодов.</div></div><div class="panel"><h3>Статистика проекта</h3><div class="admin-metric"><span>Игроков в этой сессии</span><b id="adminPlayers">1</b></div><div class="admin-metric"><span>Открытий</span><b id="adminOpens">0</b></div><div class="admin-metric"><span>Всего дропов</span><b id="adminDrops">0</b></div></div></div></section>
+    <footer>© 2026 GIFT FARM <span>Сделано для Telegram</span></footer>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal"><button class="close" id="closeModal">×</button><div id="modalContent"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script><script src="app.js"></script>
+</body></html>
