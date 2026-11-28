@@ -11,8 +11,176 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    .games-switcher {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .game-tab-btn {
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04);
+      color: #fff;
+      font: 700 14px 'Montserrat', sans-serif;
+      cursor: pointer;
+      transition: 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .game-tab-btn.active {
+      background: linear-gradient(135deg, #f5b942, #ff8a00);
+      color: #101321;
+      border-color: transparent;
+      box-shadow: 0 8px 24px rgba(245, 185, 66, 0.28);
+    }
+    .game-subview {
+      display: none;
+    }
+    .game-subview.active {
+      display: block;
+    }
+    .rocket-arena {
+      position: relative;
+      border-radius: 22px;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 25%, rgba(124, 92, 255, 0.24), rgba(16, 19, 33, 0.95) 70%);
+      border: 1px solid rgba(255,255,255,0.09);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .rocket-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .rocket-history {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .rocket-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(255,255,255,0.07);
+    }
+    .rocket-chip.crash {
+      color: #ff6b6b;
+      background: rgba(255, 107, 107, 0.14);
+    }
+    .rocket-chip.win {
+      color: #4ade80;
+      background: rgba(74, 222, 128, 0.14);
+    }
+    .rocket-sky {
+      position: relative;
+      height: 230px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(10,13,26,0.9) 0%, rgba(25,31,58,0.65) 100%);
+      border: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .rocket-ship {
+      width: 74px;
+      height: 74px;
+      object-fit: contain;
+      transition: transform 0.12s linear, filter 0.2s ease;
+      filter: drop-shadow(0 10px 22px rgba(255, 166, 0, 0.35));
+      z-index: 2;
+    }
+    .rocket-ship.flying {
+      animation: rocketShake 0.18s infinite alternate;
+    }
+    .rocket-ship.exploded {
+      filter: grayscale(1) brightness(0.5);
+      transform: scale(0.85) rotate(25deg) !important;
+    }
+    @keyframes rocketShake {
+      from { transform: translate(-1px, var(--fly-y, 0px)) rotate(-3deg); }
+      to { transform: translate(1px, calc(var(--fly-y, 0px) - 3px)) rotate(3deg); }
+    }
+    .rocket-mult {
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-top: 8px;
+      z-index: 2;
+      color: #fff;
+    }
+    .rocket-mult.crashed {
+      color: #ff5c5c;
+    }
+    .rocket-mult.cashed {
+      color: #4ade80;
+    }
+    .rocket-status-text {
+      font-size: 13px;
+      opacity: 0.8;
+      margin-top: 4px;
+      z-index: 2;
+      text-align: center;
+      padding: 0 12px;
+    }
+    .rocket-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (max-width: 640px) {
+      .rocket-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+    .rocket-bet-box {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .rocket-bet-box img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+    .btn-rocket-go {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 16px;
+      border: none;
+      font: 800 15px 'Montserrat', sans-serif;
+      cursor: pointer;
+      background: linear-gradient(135deg, #f5b942, #ff8a00);
+      color: #101321;
+      transition: 0.2s ease;
+    }
+    .btn-rocket-go.cashout {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(34, 197, 94, 0.35);
+    }
+    .btn-rocket-go:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -28,7 +196,7 @@
     <nav class="navigation">
       <button class="nav-link active" type="button" data-page="home"><span class="nav-ico">⌂</span>Главная <span class="nav-arrow">›</span></button>
       <button class="nav-link" type="button" data-page="cases"><span class="nav-ico">▣</span>Все кейсы</button>
-      <button class="nav-link" type="button" data-page="upgrade"><span class="nav-ico">↗</span>Апгрейдер <span class="nav-hot">HOT</span></button>
+      <button class="nav-link" type="button" data-page="upgrade"><span class="nav-ico">🎮</span>Игры <span class="nav-hot">HOT</span></button>
       <button class="nav-link" type="button" data-page="inventory"><span class="nav-ico">▤</span>Инвентарь</button>
       <button class="nav-link" type="button" data-page="referrals"><span class="nav-ico">♧</span>Рефералы</button>
     </nav>
@@ -39,7 +207,7 @@
     </nav>
     <div class="side-bottom">
       <div class="support-card"><div class="support-symbol">✦</div><b>Нужна помощь?</b><small>Мы всегда на связи</small><a href="https://t.me/GiftFarmDep_bot" target="_blank" rel="noreferrer">Написать нам ↗</a></div>
-      <div class="side-foot"><span class="green-dot"></span> Система работает <small>v1.2 • Gift Farm</small></div>
+      <div class="side-foot"><span class="green-dot"></span> Система работает <small>v1.3 • Gift Farm</small></div>
     </div>
   </aside>
 
@@ -59,8 +227,8 @@
         <div class="hero-copy">
           <div class="live-kicker"><span class="pulse"></span> ПЛАТФОРМА TELEGRAM-ПОДАРКОВ</div>
           <h1>ТВОЯ УДАЧА<br><em>В ТВОИХ РУКАХ</em></h1>
-          <p>Открывай кейсы, собирай редкие подарки<br>и улучшай свою коллекцию.</p>
-          <div class="hero-buttons"><button class="btn-gold" type="button" data-go="cases">Выбрать кейс <span>→</span></button><button class="btn-glass" type="button" data-go="upgrade">Попробовать апгрейд</button></div>
+          <p>Открывай кейсы, собирай редкие подарки<br>и приумножай их в мини-играх.</p>
+          <div class="hero-buttons"><button class="btn-gold" type="button" data-go="cases">Выбрать кейс <span>→</span></button><button class="btn-glass" type="button" data-go="upgrade">Перейти в игры</button></div>
           <div class="hero-trust"><span>✦</span> Бесплатный кейс каждый день <b>•</b> Новые дропы каждую минуту</div>
         </div>
         <div class="hero-visual">
@@ -76,37 +244,6 @@
         <div class="quick-stat"><div class="stat-icon gold-icon">▣</div><div><small>Открыто кейсов</small><b id="homeCases">0</b></div><span class="stat-spark">↗</span></div>
         <div class="quick-stat"><div class="stat-icon purple-icon">⚡</div><div><small>Успешных апгрейдов</small><b id="homeUpgrades">0</b></div><span class="stat-spark">↗</span></div>
         <div class="quick-stat"><div class="stat-icon blue-icon">♛</div><div><small>Лучший дроп за 24 часа</small><b id="homeBest">—</b></div><span class="stat-spark">✦</span></div>
-      </div>
-
-      <div class="section-title"><div><div class="overline">МАКСИМАЛЬНЫЙ РИСК</div><h2>All in</h2></div><button class="text-link" type="button" data-go="cases">Все кейсы <span>→</span></button></div>
-      <div class="case-grid all-in-cases">
-        <article class="case-card case-allin">
-          <div class="case-label label-allin">🔥 ALL IN</div>
-          <div class="case-art"><div class="art-glow"></div><img src="pepe.png" alt="Pepe all in"></div>
-          <div class="case-info">
-            <h3>Pepe all in</h3>
-            <p>Почти всегда падает мишка, шанс на Pepe стремится к нулю</p>
-            <div class="case-bottom"><span><img src="star.png" alt=""> 26</span><button class="btn-open" type="button" data-case="pepe_all_in">Открыть →</button></div>
-          </div>
-        </article>
-        <article class="case-card case-allin">
-          <div class="case-label label-allin">🔥 ALL IN</div>
-          <div class="case-art"><div class="art-glow"></div><img src="dog.png" alt="Resistance Dog"></div>
-          <div class="case-info">
-            <h3>Resistance Dog</h3>
-            <p>Почти всегда падает мишка, шанс на Dog стремится к нулю</p>
-            <div class="case-bottom"><span><img src="star.png" alt=""> 20</span><button class="btn-open" type="button" data-case="dog_all_in">Открыть →</button></div>
-          </div>
-        </article>
-        <article class="case-card case-allin">
-          <div class="case-label label-allin">🔥 ALL IN</div>
-          <div class="case-art"><div class="art-glow"></div><img src="cap.png" alt="Durov's Cap all in"></div>
-          <div class="case-info">
-            <h3>Durov's Cap all in</h3>
-            <p>Почти всегда падает мишка, шанс на Cap стремится к нулю</p>
-            <div class="case-bottom"><span><img src="star.png" alt=""> 20</span><button class="btn-open" type="button" data-case="cap_all_in">Открыть →</button></div>
-          </div>
-        </article>
       </div>
 
       <div class="section-title"><div><div class="overline">ПОПРОБУЙ СВОЮ УДАЧУ</div><h2>Популярные кейсы</h2></div><button class="text-link" type="button" data-go="cases">Все кейсы <span>→</span></button></div>
@@ -153,12 +290,8 @@
           <div class="top-drop-foot" id="topDropTimer">Обновляется за последние 24 часа</div>
         </aside>
       </div>
-    </section>
 
-    <section class="page" id="page-cases">
-      <div class="page-heading"><div><div class="overline">КОЛЛЕКЦИЯ ПОДАРКОВ</div><h1>Все кейсы</h1><p>Выбирай кейс и попробуй забрать редкий Telegram-подарок.</p></div><div class="heading-chip">✦ 11 КЕЙСОВ</div></div>
-
-      <div class="section-title case-drops-heading"><div><div class="overline">МАКСИМАЛЬНЫЙ РИСК</div><h2>All in</h2></div><div class="drops-count">3 КЕЙСА</div></div>
+      <div class="section-title" style="margin-top:28px;"><div><div class="overline">МАКСИМАЛЬНЫЙ РИСК</div><h2>All in</h2></div><button class="text-link" type="button" data-go="cases">Все кейсы <span>→</span></button></div>
       <div class="case-grid all-in-cases">
         <article class="case-card case-allin">
           <div class="case-label label-allin">🔥 ALL IN</div>
@@ -188,6 +321,10 @@
           </div>
         </article>
       </div>
+    </section>
+
+    <section class="page" id="page-cases">
+      <div class="page-heading"><div><div class="overline">КОЛЛЕКЦИЯ ПОДАРКОВ</div><h1>Все кейсы</h1><p>Выбирай кейс и попробуй забрать редкий Telegram-подарок.</p></div><div class="heading-chip">✦ 11 КЕЙСОВ</div></div>
 
       <div class="section-title case-drops-heading"><div><div class="overline">КЛАССИКА</div><h2>Обычные кейсы</h2></div><div class="drops-count">8 КЕЙСОВ</div></div>
       <div class="case-grid all-cases">
@@ -202,6 +339,37 @@
       </div>
 
       <div class="note-box"><span>ⓘ</span><p>Сейчас кейсы работают в демонстрационном режиме. Для реальных оплат, баланса и сохранения инвентаря нужно подключить сервер.</p></div>
+
+      <div class="section-title case-drops-heading" style="margin-top:28px;"><div><div class="overline">МАКСИМАЛЬНЫЙ РИСК</div><h2>All in</h2></div><div class="drops-count">3 КЕЙСА</div></div>
+      <div class="case-grid all-in-cases">
+        <article class="case-card case-allin">
+          <div class="case-label label-allin">🔥 ALL IN</div>
+          <div class="case-art"><div class="art-glow"></div><img src="pepe.png" alt="Pepe all in"></div>
+          <div class="case-info">
+            <h3>Pepe all in</h3>
+            <p>Почти всегда падает мишка, шанс на Pepe стремится к нулю</p>
+            <div class="case-bottom"><span><img src="star.png" alt=""> 26</span><button class="btn-open" type="button" data-case="pepe_all_in">Открыть →</button></div>
+          </div>
+        </article>
+        <article class="case-card case-allin">
+          <div class="case-label label-allin">🔥 ALL IN</div>
+          <div class="case-art"><div class="art-glow"></div><img src="dog.png" alt="Resistance Dog"></div>
+          <div class="case-info">
+            <h3>Resistance Dog</h3>
+            <p>Почти всегда падает мишка, шанс на Dog стремится к нулю</p>
+            <div class="case-bottom"><span><img src="star.png" alt=""> 20</span><button class="btn-open" type="button" data-case="dog_all_in">Открыть →</button></div>
+          </div>
+        </article>
+        <article class="case-card case-allin">
+          <div class="case-label label-allin">🔥 ALL IN</div>
+          <div class="case-art"><div class="art-glow"></div><img src="cap.png" alt="Durov's Cap all in"></div>
+          <div class="case-info">
+            <h3>Durov's Cap all in</h3>
+            <p>Почти всегда падает мишка, шанс на Cap стремится к нулю</p>
+            <div class="case-bottom"><span><img src="star.png" alt=""> 20</span><button class="btn-open" type="button" data-case="cap_all_in">Открыть →</button></div>
+          </div>
+        </article>
+      </div>
     </section>
 
     <section class="page" id="page-case-detail">
@@ -216,17 +384,63 @@
     </section>
 
     <section class="page" id="page-upgrade">
-      <div class="page-heading"><div><div class="overline">ПРОВЕРЬ СВОЮ УДАЧУ</div><h1>Апгрейдер</h1><p>Обменивай предметы на шанс получить что-то ценнее.</p></div><div class="heading-chip">⚡ UPGRADE</div></div>
-      <div class="upgrade-machine">
-        <div class="machine-top"><span>▣ МОЙ ПРЕДМЕТ</span><span class="machine-center-label">GIFT FARM <b>UPGRADE</b></span><span>✦ ЖЕЛАЕМАЯ ЦЕЛЬ</span></div>
-        <div class="machine-stage">
-          <div class="machine-slot" id="sourceSlot"><div class="slot-placeholder"><span>＋</span><b>Выбери предмет</b><small>Из своего инвентаря</small></div></div>
-          <div class="machine-meter"><div class="meter-orbit"><div class="meter-inner"><b id="chanceText">0<small>%</small></b><span>ШАНС УСПЕХА</span></div></div><div class="meter-arrow">▼</div></div>
-          <div class="machine-slot target-slot" id="targetSlot"><div class="slot-placeholder"><span>✧</span><b>Выбери цель</b><small>Которую хочешь получить</small></div></div>
-        </div>
-        <div class="machine-actions"><button class="btn-upgrade" type="button" id="upgradeBtn" disabled>↗  УЛУЧШИТЬ</button><div class="chance-presets"><button type="button" data-chance="2">×2</button><button type="button" data-chance="4">×4</button><button type="button" data-chance="8">×8</button><button type="button" data-chance="35">35%</button><button type="button" data-chance="55">55%</button><button type="button" data-chance="75">75%</button></div></div>
+      <div class="page-heading"><div><div class="overline">МИНИ-ИГРЫ GIFT FARM</div><h1>Игры</h1><p>Выбирай режим: классический апгрейд предметов или полёт ракетки.</p></div><div class="heading-chip">🎮 GAMES</div></div>
+
+      <div class="games-switcher">
+        <button class="game-tab-btn active" type="button" data-game-tab="upgrade-mode">↗ Апгрейд</button>
+        <button class="game-tab-btn" type="button" data-game-tab="rocket-mode">🚀 Ракетка</button>
       </div>
-      <div class="upgrade-pickers"><div class="picker-panel"><div class="picker-heading"><b>Мои предметы</b><small>Выбери, что поставить</small></div><div class="picker-grid" id="sourcePicker"></div></div><div class="picker-panel"><div class="picker-heading"><b>Выбери цель</b><small>Предмет для апгрейда</small></div><div class="picker-grid" id="targetPicker"></div></div></div>
+
+      <div class="game-subview active" id="game-upgrade-mode">
+        <div class="upgrade-machine">
+          <div class="machine-top"><span>▣ МОЙ ПРЕДМЕТ</span><span class="machine-center-label">GIFT FARM <b>UPGRADE</b></span><span>✦ ЖЕЛАЕМАЯ ЦЕЛЬ</span></div>
+          <div class="machine-stage">
+            <div class="machine-slot" id="sourceSlot"><div class="slot-placeholder"><span>＋</span><b>Выбери предмет</b><small>Из своего инвентаря</small></div></div>
+            <div class="machine-meter"><div class="meter-orbit"><div class="meter-inner"><b id="chanceText">0<small>%</small></b><span>ШАНС УСПЕХА</span></div></div><div class="meter-arrow">▼</div></div>
+            <div class="machine-slot target-slot" id="targetSlot"><div class="slot-placeholder"><span>✧</span><b>Выбери цель</b><small>Которую хочешь получить</small></div></div>
+          </div>
+          <div class="machine-actions"><button class="btn-upgrade" type="button" id="upgradeBtn" disabled>↗  УЛУЧШИТЬ</button><div class="chance-presets"><button type="button" data-chance="2">×2</button><button type="button" data-chance="4">×4</button><button type="button" data-chance="8">×8</button><button type="button" data-chance="35">35%</button><button type="button" data-chance="55">55%</button><button type="button" data-chance="75">75%</button></div></div>
+        </div>
+        <div class="upgrade-pickers"><div class="picker-panel"><div class="picker-heading"><b>Мои предметы</b><small>Выбери, что поставить</small></div><div class="picker-grid" id="sourcePicker"></div></div><div class="picker-panel"><div class="picker-heading"><b>Выбери цель</b><small>Предмет для апгрейда</small></div><div class="picker-grid" id="targetPicker"></div></div></div>
+      </div>
+
+      <div class="game-subview" id="game-rocket-mode">
+        <div class="rocket-arena">
+          <div class="rocket-hud">
+            <div><small style="opacity:0.7;display:block;">ПОСЛЕДНИЕ РАУНДЫ</small></div>
+            <div class="rocket-history" id="rocketHistory">
+              <span class="rocket-chip">1.45x</span>
+              <span class="rocket-chip crash">1.00x</span>
+              <span class="rocket-chip win">2.30x</span>
+            </div>
+          </div>
+
+          <div class="rocket-sky">
+            <img id="rocketShipImg" class="rocket-ship" src="rocket.png" alt="Ракета">
+            <div id="rocketMultText" class="rocket-mult">1.00x</div>
+            <div id="rocketStatusText" class="rocket-status-text">Выбери подарок из инвентаря и жми старт. Успей забрать до взрыва!</div>
+          </div>
+
+          <div class="rocket-controls">
+            <div class="rocket-bet-box" id="rocketSelectedBox">
+              <img id="rocketBetImg" src="bear.png" alt="Ставка">
+              <div>
+                <b id="rocketBetName" style="display:block;font-size:14px;">Выбери предмет</b>
+                <small id="rocketBetVal" style="opacity:0.75;font-size:12px;">Ставка: 0 ★</small>
+              </div>
+            </div>
+            <button class="btn-rocket-go" type="button" id="rocketActionBtn">🚀 ЗАПУСТИТЬ РАКЕТКУ</button>
+          </div>
+        </div>
+
+        <div class="picker-panel">
+          <div class="picker-heading">
+            <b>Выбери подарок для ставки</b>
+            <small>Выигрыш зачисляется в звёздах: цена × X</small>
+          </div>
+          <div class="picker-grid" id="rocketSourcePicker"></div>
+        </div>
+      </div>
     </section>
 
     <section class="page" id="page-inventory">
@@ -263,8 +477,8 @@
   <div class="modal-card"><button class="modal-close" type="button" id="modalClose" aria-label="Закрыть">×</button><div id="modalBody"></div></div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="app.js?v=3"></script>
 <script>
 (function () {
   const customCases = {
@@ -443,11 +657,300 @@
     }
   }
 
+  // ===== ЛОГИКА ИГРЫ «РАКЕТКА» =====
+  const rocketState = {
+    running: false,
+    cashedOut: false,
+    currentMult: 1.00,
+    crashAt: 1.00,
+    timerId: null,
+    selectedItem: null,
+    roundsSinceDrain: 0,
+    nextDrainTarget: Math.floor(Math.random() * 4) + 1, // 1..4 раунда до гарантированного слива
+    penaltyRoundsLeft: 0 // штрафные 5 ставок с 80% шансом 1.00x после 5x..100x
+  };
+
+  function getInventoryItems() {
+    // Пробуем найти инвентарь в localStorage (под разные возможные ключи app.js)
+    const possibleKeys = ["giftfarm_state", "gift_farm_state", "gf_state", "inventory", "giftfarm_inventory"];
+    for (const k of possibleKeys) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+        if (parsed && Array.isArray(parsed.inventory) && parsed.inventory.length) return parsed.inventory;
+      } catch (e) {}
+    }
+
+    // Либо читаем карточки из #sourcePicker, если app.js уже отрисовал их
+    const domCards = Array.from(document.querySelectorAll("#sourcePicker > *"));
+    if (domCards.length && !document.querySelector("#sourcePicker .feed-empty")) {
+      return domCards.map((el, idx) => {
+        const img = el.querySelector("img")?.getAttribute("src") || "bear.png";
+        const name = el.querySelector("b")?.textContent?.trim() || "Подарок #" + (idx + 1);
+        const valText = el.querySelector("small, span")?.textContent || "10";
+        const num = parseInt(valText.replace(/\D+/g, ""), 10) || 10;
+        return { id: "dom_" + idx, name, image: img, value: num };
+      });
+    }
+
+    // Демо-предметы, если инвентарь пока пустой
+    return [
+      { id: "demo_bear", name: "Мишка (демо)", image: "bear.png", value: 15, demo: true },
+      { id: "demo_cake", name: "Торт (демо)", image: "cake.png", value: 25, demo: true }
+    ];
+  }
+
+  function removeItemFromStorage(item) {
+    if (!item || item.demo) return;
+    const possibleKeys = ["giftfarm_state", "gift_farm_state", "gf_state", "inventory", "giftfarm_inventory"];
+    for (const k of possibleKeys) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          const idx = parsed.findIndex((x) => (x.id && x.id === item.id) || (x.name === item.name && x.image === item.image));
+          if (idx !== -1) {
+            parsed.splice(idx, 1);
+            localStorage.setItem(k, JSON.stringify(parsed));
+            return;
+          }
+        } else if (parsed && Array.isArray(parsed.inventory)) {
+          const idx = parsed.inventory.findIndex((x) => (x.id && x.id === item.id) || (x.name === item.name && x.image === item.image));
+          if (idx !== -1) {
+            parsed.inventory.splice(idx, 1);
+            localStorage.setItem(k, JSON.stringify(parsed));
+            return;
+          }
+        }
+      } catch (e) {}
+    }
+  }
+
+  function addStarsToBalance(amount) {
+    const balEl = document.getElementById("balance");
+    const current = parseInt((balEl?.textContent || "0").replace(/\D+/g, ""), 10) || 0;
+    const next = current + amount;
+    if (balEl) balEl.textContent = String(next);
+
+    const possibleKeys = ["giftfarm_state", "gift_farm_state", "gf_state"];
+    for (const k of possibleKeys) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.balance === "number") {
+          parsed.balance += amount;
+          localStorage.setItem(k, JSON.stringify(parsed));
+        }
+      } catch (e) {}
+    }
+  }
+
+  function renderRocketPicker() {
+    const picker = document.getElementById("rocketSourcePicker");
+    if (!picker) return;
+    const items = getInventoryItems();
+
+    if (!rocketState.selectedItem && items.length) {
+      rocketState.selectedItem = items[0];
+    }
+
+    picker.innerHTML = items.map((item, idx) => {
+      const selected = rocketState.selectedItem && rocketState.selectedItem.id === item.id;
+      return `
+        <button type="button" class="rocket-pick-item" data-rocket-idx="${idx}" style="display:flex;flex-direction:column;align-items:center;padding:10px;border-radius:14px;background:${selected ? "rgba(245,185,66,0.18)" : "rgba(255,255,255,0.04)"};border:1px solid ${selected ? "#f5b942" : "rgba(255,255,255,0.08)"};color:#fff;cursor:pointer;">
+          <img src="${item.image}" alt="${item.name}" style="width:48px;height:48px;object-fit:contain;margin-bottom:6px;">
+          <b style="font-size:12px;">${item.name}</b>
+          <small style="opacity:0.75;font-size:11px;">${item.value} ★</small>
+        </button>
+      `;
+    }).join("");
+
+    updateSelectedBetUI();
+  }
+
+  function updateSelectedBetUI() {
+    const img = document.getElementById("rocketBetImg");
+    const name = document.getElementById("rocketBetName");
+    const val = document.getElementById("rocketBetVal");
+    const item = rocketState.selectedItem;
+    if (!item) return;
+    if (img) img.src = item.image;
+    if (name) name.textContent = item.name;
+    if (val) val.textContent = `Ставка: ${item.value} ★`;
+  }
+
+  function computeCrashPoint() {
+    // 1) Если активен штрафной режим (после залёта >= 5x..100x): следующие 5 ставок с шансом 80% взрываются на 1.00x
+    if (rocketState.penaltyRoundsLeft > 0) {
+      rocketState.penaltyRoundsLeft--;
+      if (Math.random() < 0.80) {
+        return 1.00;
+      }
+    }
+
+    // 2) Гарантированный слив через 1-2-3-4 раунда
+    rocketState.roundsSinceDrain++;
+    if (rocketState.roundsSinceDrain >= rocketState.nextDrainTarget) {
+      rocketState.roundsSinceDrain = 0;
+      rocketState.nextDrainTarget = Math.floor(Math.random() * 4) + 1;
+      // Сливной раунд: 1.00x - 1.25x
+      return Number((1.00 + Math.random() * 0.25).toFixed(2));
+    }
+
+    // 3) Обычный раунд: иногда долетает до 5x..100x
+    const roll = Math.random();
+    if (roll < 0.04) {
+      // Редкий залёт от 40x до 100x
+      return Number((40 + Math.random() * 60).toFixed(2));
+    }
+    if (roll < 0.14) {
+      // Залёт от 10x до 40x
+      return Number((10 + Math.random() * 30).toFixed(2));
+    }
+    if (roll < 0.30) {
+      // Залёт от 5x до 10x
+      return Number((5 + Math.random() * 5).toFixed(2));
+    }
+    // Стандартный полёт 1.15x - 3.80x
+    return Number((1.15 + Math.random() * 2.65).toFixed(2));
+  }
+
+  function pushRocketHistory(mult, isWin) {
+    const box = document.getElementById("rocketHistory");
+    if (!box) return;
+    const chip = document.createElement("span");
+    chip.className = "rocket-chip " + (isWin ? "win" : "crash");
+    chip.textContent = mult.toFixed(2) + "x";
+    box.prepend(chip);
+    while (box.children.length > 8) {
+      box.removeChild(box.lastChild);
+    }
+  }
+
+  function finishRocketRound(crashed) {
+    clearInterval(rocketState.timerId);
+    rocketState.running = false;
+
+    const ship = document.getElementById("rocketShipImg");
+    const multEl = document.getElementById("rocketMultText");
+    const statusEl = document.getElementById("rocketStatusText");
+    const btn = document.getElementById("rocketActionBtn");
+
+    // Если ракета долетела до 5x..100x (включая 10x и 40x+), включаем штраф на следующие 5 ставок
+    if (rocketState.crashAt >= 5.0 || rocketState.currentMult >= 5.0) {
+      rocketState.penaltyRoundsLeft = 5;
+    }
+
+    if (crashed && !rocketState.cashedOut) {
+      if (ship) {
+        ship.classList.remove("flying");
+        ship.classList.add("exploded");
+      }
+      if (multEl) {
+        multEl.textContent = rocketState.crashAt.toFixed(2) + "x";
+        multEl.className = "rocket-mult crashed";
+      }
+      if (statusEl) {
+        statusEl.textContent = `💥 Ракета взорвалась на ${rocketState.crashAt.toFixed(2)}x! Подарок сгорел.`;
+      }
+      pushRocketHistory(rocketState.crashAt, false);
+    }
+
+    if (btn) {
+      btn.classList.remove("cashout");
+      btn.textContent = "🚀 ЗАПУСТИТЬ РАКЕТКУ";
+      btn.disabled = false;
+    }
+
+    renderRocketPicker();
+  }
+
+  function startOrCashoutRocket() {
+    const ship = document.getElementById("rocketShipImg");
+    const multEl = document.getElementById("rocketMultText");
+    const statusEl = document.getElementById("rocketStatusText");
+    const btn = document.getElementById("rocketActionBtn");
+
+    // Если ракета уже летит — игрок забирает выигрыш
+    if (rocketState.running && !rocketState.cashedOut) {
+      rocketState.cashedOut = true;
+      const winStars = Math.max(1, Math.round(rocketState.selectedItem.value * rocketState.currentMult));
+      addStarsToBalance(winStars);
+
+      if (multEl) multEl.className = "rocket-mult cashed";
+      if (statusEl) {
+        statusEl.textContent = `✅ Успел забрать на ${rocketState.currentMult.toFixed(2)}x! Получено +${winStars} ★`;
+      }
+      pushRocketHistory(rocketState.currentMult, true);
+      finishRocketRound(false);
+      return;
+    }
+
+    if (!rocketState.selectedItem) {
+      renderRocketPicker();
+      if (!rocketState.selectedItem) return;
+    }
+
+    // Старт нового раунда
+    removeItemFromStorage(rocketState.selectedItem);
+    rocketState.running = true;
+    rocketState.cashedOut = false;
+    rocketState.currentMult = 1.00;
+    rocketState.crashAt = computeCrashPoint();
+
+    if (ship) {
+      ship.classList.remove("exploded");
+      ship.classList.add("flying");
+      ship.style.setProperty("--fly-y", "0px");
+    }
+    if (multEl) {
+      multEl.className = "rocket-mult";
+      multEl.textContent = "1.00x";
+    }
+    if (statusEl) {
+      statusEl.textContent = "Ракета набирает высоту... Жми «ЗАБРАТЬ» до взрыва!";
+    }
+    if (btn) {
+      btn.classList.add("cashout");
+      btn.textContent = `💰 ЗАБРАТЬ (${rocketState.selectedItem.value} ★)`;
+    }
+
+    // Мгновенный взрыв на 1.00x
+    if (rocketState.crashAt <= 1.00) {
+      setTimeout(() => finishRocketRound(true), 220);
+      return;
+    }
+
+    rocketState.timerId = setInterval(() => {
+      const step = rocketState.currentMult < 2 ? 0.02 : (rocketState.currentMult < 10 ? 0.07 : 0.25);
+      rocketState.currentMult = Number((rocketState.currentMult + step).toFixed(2));
+
+      if (rocketState.currentMult >= rocketState.crashAt) {
+        finishRocketRound(true);
+        return;
+      }
+
+      if (multEl) multEl.textContent = rocketState.currentMult.toFixed(2) + "x";
+      if (ship) {
+        const lift = Math.min(42, (rocketState.currentMult - 1) * 14);
+        ship.style.setProperty("--fly-y", `-${lift}px`);
+      }
+      if (btn && !rocketState.cashedOut) {
+        const currentWin = Math.max(1, Math.round(rocketState.selectedItem.value * rocketState.currentMult));
+        btn.textContent = `💰 ЗАБРАТЬ (${currentWin} ★)`;
+      }
+    }, 90);
+  }
+
   const pageTitles = {
     home: "Главная",
     cases: "Все кейсы",
     "case-detail": "Кейс",
-    upgrade: "Апгрейдер",
+    upgrade: "Игры",
     inventory: "Инвентарь",
     referrals: "Рефералы",
     profile: "Мой профиль",
@@ -470,6 +973,10 @@
     const crumb = document.getElementById("crumbName");
     if (crumb) crumb.textContent = pageTitles[pageName] || pageName;
 
+    if (pageName === "upgrade") {
+      renderRocketPicker();
+    }
+
     const sidebar = document.querySelector(".sidebar");
     if (sidebar) sidebar.classList.remove("open");
 
@@ -486,6 +993,32 @@
       event.stopPropagation();
       const sidebar = document.querySelector(".sidebar");
       if (sidebar) sidebar.classList.toggle("open");
+      return;
+    }
+
+    const gameTab = target.closest("[data-game-tab]");
+    if (gameTab) {
+      const tabId = gameTab.getAttribute("data-game-tab");
+      document.querySelectorAll("[data-game-tab]").forEach((b) => b.classList.toggle("active", b === gameTab));
+      document.querySelectorAll(".game-subview").forEach((v) => v.classList.toggle("active", v.id === "game-" + tabId));
+      if (tabId === "rocket-mode") renderRocketPicker();
+      return;
+    }
+
+    const pickRocketBtn = target.closest("[data-rocket-idx]");
+    if (pickRocketBtn && !rocketState.running) {
+      const idx = Number(pickRocketBtn.getAttribute("data-rocket-idx"));
+      const items = getInventoryItems();
+      if (items[idx]) {
+        rocketState.selectedItem = items[idx];
+        renderRocketPicker();
+      }
+      return;
+    }
+
+    if (target.closest("#rocketActionBtn")) {
+      event.preventDefault();
+      startOrCashoutRocket();
       return;
     }
 
@@ -542,6 +1075,7 @@
 
   window.addEventListener("DOMContentLoaded", function () {
     syncCatalog();
+    renderRocketPicker();
 
     const dropGrid = document.getElementById("caseDropGrid");
     if (dropGrid && typeof MutationObserver !== "undefined") {
@@ -564,4 +1098,5 @@
 })();
 </script>
 </body>
+</html>
 </html>
