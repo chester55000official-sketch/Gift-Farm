@@ -42,7 +42,7 @@
 
   <main class="main">
     <header class="topbar">
-      <button class="mobile-menu" id="mobileMenu">☰</button>
+      <button class="mobile-menu" id="mobileMenu" aria-label="Меню">☰</button>
       <div class="crumb"><span>GIFT FARM</span><b>/</b><strong id="crumbName">Главная</strong></div>
       <div class="top-actions">
         <div class="balance-pill"><img src="star.png" alt=""><span id="balance">0</span><small>Звёзд</small></div>
@@ -192,13 +192,19 @@
 </div>
 
 <div class="modal-layer" id="modal">
-  <div class="modal-card"><button class="modal-close" id="modalClose">×</button><div id="modalBody"></div></div>
+  <div class="modal-card"><button class="modal-close" id="modalClose" aria-label="Закрыть">×</button><div id="modalBody"></div></div>
 </div>
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script>
-(function () {
+document.addEventListener("DOMContentLoaded", function () {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
+
   const pageTitles = {
     home: "Главная",
     cases: "Все кейсы",
@@ -228,19 +234,38 @@
       crumb.textContent = pageTitles[pageName] || pageName;
     }
 
-    document.querySelector(".sidebar")?.classList.remove("open");
+    const sidebar = document.querySelector(".sidebar");
+    if (sidebar) sidebar.classList.remove("open");
+
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  document.addEventListener("click", (event) => {
+  const mobileMenuBtn = document.getElementById("mobileMenu");
+  if (mobileMenuBtn) {
+    mobileMenuBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      const sidebar = document.querySelector(".sidebar");
+      if (sidebar) sidebar.classList.toggle("open");
+    });
+  }
+
+  document.addEventListener("click", function (event) {
     const trigger = event.target.closest("[data-page], [data-go]");
-    if (!trigger) return;
-    const pageName = trigger.dataset.page || trigger.dataset.go;
-    if (!pageName) return;
-    if (trigger.tagName === "A") event.preventDefault();
-    openSection(pageName);
+    if (trigger) {
+      const pageName = trigger.dataset.page || trigger.dataset.go;
+      if (!pageName) return;
+      if (trigger.tagName === "A") event.preventDefault();
+      openSection(pageName);
+    }
+
+    const modal = document.getElementById("modal");
+    if (modal && modal.classList.contains("open")) {
+      if (event.target.id === "modalClose" || event.target === modal) {
+        modal.classList.remove("open");
+      }
+    }
   });
-})();
+});
 </script>
 </body>
 </html>
