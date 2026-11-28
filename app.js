@@ -89,8 +89,12 @@ function renderInventory(){
 function weighted(pool,weights){const sum=weights.reduce((a,b)=>a+b,0);let r=Math.random()*sum;for(let i=0;i<pool.length;i++){r-=weights[i];if(r<=0)return pool[i]}return pool[0]}
 const caseCatalog={
  free:{name:"За Ник",tag:"БЕСПЛАТНЫЙ КЕЙС",description:"Добавь @GiftFarmDep_bot в своё имя Telegram и забирай звёзды и подарки.",price:0,image:"bear.png",pool:["s1","s3","s5","s8","s10","bear"],weights:[30,25,20,12,8,5]},
+ sweet:{name:"Сладкий",tag:"НОВИНКА",description:"Торты, зайки и сладкие звёзды — идеальный кейс для лёгкого старта.",price:15,image:"cake.png",pool:["s1","s3","s5","s8","bear","bunny","cake"],weights:[20,22,20,14,10,8,6]},
+ love:{name:"Валентин",tag:"РОМАНТИЧНЫЙ",description:"Сердца, медальоны и кольца для тех, кто верит в удачу и любовь.",price:30,image:"locket.png",pool:["s3","s5","s8","s10","cake","locket","ring"],weights:[15,18,18,14,12,13,10]},
  rocket:{name:"Ракетный",tag:"ТЕСТОВЫЙ КЕЙС",description:"Запускай удачу на орбиту. Внутри — звёзды и ценные Telegram-подарки.",price:25,image:"rocket.png",pool:["s1","s3","s5","s8","s10","rocket","gift","trophy","diamond"],weights:[10,15,20,20,15,10,5,3,2]},
- gold:{name:"Золотой кубок",tag:"РЕДКИЙ КЕЙС",description:"Премиальный кейс с повышенными шансами на ценные и редкие дропы.",price:50,image:"trophy.png",pool:["s3","s5","s8","s10","bear","rocket","gift","trophy","diamond"],weights:[5,10,15,18,14,12,12,9,5]}
+ gold:{name:"Золотой кубок",tag:"РЕДКИЙ КЕЙС",description:"Премиальный кейс с повышенными шансами на ценные и редкие дропы.",price:50,image:"trophy.png",pool:["s3","s5","s8","s10","bear","chimp","trophy","signet","diamond"],weights:[5,10,15,18,14,12,12,9,5]},
+ rich:{name:"Миллионер",tag:"VIP КЕЙС",description:"Только дорогие подарки: обезьянки, перстни и кольца. Для больших ставок.",price:100,image:"ring.png",pool:["s10","gift","chimp","locket","signet","diamond","ring"],weights:[15,15,18,14,14,12,12]},
+ inferno:{name:"Инферно",tag:"ХАРДКОР",description:"Высокий риск — максимальный дроп. Сгорает почти всё, но и кольцо ближе.",price:150,image:"signet.png",pool:["s1","s5","bear","bunny","chimp","signet","ring"],weights:[25,18,15,12,12,10,8]}
 };
 function openCase(kind){
  if(caseBusy)return;
