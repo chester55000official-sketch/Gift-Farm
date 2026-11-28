@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta name="theme-color" content="#101321">
   <title>Gift Farm — открывай подарки</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -36,7 +39,7 @@
     </nav>
     <div class="side-bottom">
       <div class="support-card"><div class="support-symbol">✦</div><b>Нужна помощь?</b><small>Мы всегда на связи</small><a href="https://t.me/GiftFarmDep_bot" target="_blank" rel="noreferrer">Написать нам ↗</a></div>
-      <div class="side-foot"><span class="green-dot"></span> Система работает <small>v1.1 • Gift Farm</small></div>
+      <div class="side-foot"><span class="green-dot"></span> Система работает <small>v1.2 • Gift Farm</small></div>
     </div>
   </aside>
 
@@ -75,6 +78,37 @@
         <div class="quick-stat"><div class="stat-icon blue-icon">♛</div><div><small>Лучший дроп за 24 часа</small><b id="homeBest">—</b></div><span class="stat-spark">✦</span></div>
       </div>
 
+      <div class="section-title"><div><div class="overline">МАКСИМАЛЬНЫЙ РИСК</div><h2>All in</h2></div><button class="text-link" type="button" data-go="cases">Все кейсы <span>→</span></button></div>
+      <div class="case-grid all-in-cases">
+        <article class="case-card case-allin">
+          <div class="case-label label-allin">🔥 ALL IN</div>
+          <div class="case-art"><div class="art-glow"></div><img src="pepe.png" alt="Pepe all in"></div>
+          <div class="case-info">
+            <h3>Pepe all in</h3>
+            <p>Почти всегда падает мишка, шанс на Pepe стремится к нулю</p>
+            <div class="case-bottom"><span><img src="star.png" alt=""> 26</span><button class="btn-open" type="button" data-case="pepe_all_in">Открыть →</button></div>
+          </div>
+        </article>
+        <article class="case-card case-allin">
+          <div class="case-label label-allin">🔥 ALL IN</div>
+          <div class="case-art"><div class="art-glow"></div><img src="dog.png" alt="Resistance Dog"></div>
+          <div class="case-info">
+            <h3>Resistance Dog</h3>
+            <p>Почти всегда падает мишка, шанс на Dog стремится к нулю</p>
+            <div class="case-bottom"><span><img src="star.png" alt=""> 20</span><button class="btn-open" type="button" data-case="dog_all_in">Открыть →</button></div>
+          </div>
+        </article>
+        <article class="case-card case-allin">
+          <div class="case-label label-allin">🔥 ALL IN</div>
+          <div class="case-art"><div class="art-glow"></div><img src="cap.png" alt="Durov's Cap all in"></div>
+          <div class="case-info">
+            <h3>Durov's Cap all in</h3>
+            <p>Почти всегда падает мишка, шанс на Cap стремится к нулю</p>
+            <div class="case-bottom"><span><img src="star.png" alt=""> 20</span><button class="btn-open" type="button" data-case="cap_all_in">Открыть →</button></div>
+          </div>
+        </article>
+      </div>
+
       <div class="section-title"><div><div class="overline">ПОПРОБУЙ СВОЮ УДАЧУ</div><h2>Популярные кейсы</h2></div><button class="text-link" type="button" data-go="cases">Все кейсы <span>→</span></button></div>
       <div class="case-grid">
         <article class="case-card case-free">
@@ -107,37 +141,6 @@
         </article>
       </div>
 
-      <div class="section-title"><div><div class="overline">МАКСИМАЛЬНЫЙ РИСК</div><h2>All in</h2></div><button class="text-link" type="button" data-go="cases">Все кейсы <span>→</span></button></div>
-      <div class="case-grid all-in-cases">
-        <article class="case-card case-allin">
-          <div class="case-label label-allin">🔥 ALL IN</div>
-          <div class="case-art"><div class="art-glow"></div><img src="pepe.png" alt="Pepe all in"></div>
-          <div class="case-info">
-            <h3>Pepe all in</h3>
-            <p>Почти всегда падает мишка, шанс на Pepe стремится к нулю</p>
-            <div class="case-bottom"><span><img src="star.png" alt=""> 26</span><button class="btn-open" type="button" data-case="pepe_all_in">Открыть →</button></div>
-          </div>
-        </article>
-        <article class="case-card case-allin">
-          <div class="case-label label-allin">🔥 ALL IN</div>
-          <div class="case-art"><div class="art-glow"></div><img src="dog.png" alt="Resistance Dog"></div>
-          <div class="case-info">
-            <h3>Resistance Dog</h3>
-            <p>Почти всегда падает мишка, шанс на Dog стремится к нулю</p>
-            <div class="case-bottom"><span><img src="star.png" alt=""> 20</span><button class="btn-open" type="button" data-case="dog_all_in">Открыть →</button></div>
-          </div>
-        </article>
-        <article class="case-card case-allin">
-          <div class="case-label label-allin">🔥 ALL IN</div>
-          <div class="case-art"><div class="art-glow"></div><img src="cap.png" alt="Durov's Cap all in"></div>
-          <div class="case-info">
-            <h3>Durov's Cap all in</h3>
-            <p>Почти всегда падает мишка, шанс на Cap стремится к нулю</p>
-            <div class="case-bottom"><span><img src="star.png" alt=""> 20</span><button class="btn-open" type="button" data-case="cap_all_in">Открыть →</button></div>
-          </div>
-        </article>
-      </div>
-
       <div class="section-title live-title"><div><div class="overline"><span class="pulse"></span> ПРЯМО СЕЙЧАС</div><h2>Последние дропы</h2></div><div class="expires">Исчезают через <b>60 сек.</b></div></div>
       <div class="bottom-grid">
         <div class="drop-feed" id="dropFeed"><div class="feed-empty">Пока нет дропов — будь первым!</div></div>
@@ -154,16 +157,6 @@
 
     <section class="page" id="page-cases">
       <div class="page-heading"><div><div class="overline">КОЛЛЕКЦИЯ ПОДАРКОВ</div><h1>Все кейсы</h1><p>Выбирай кейс и попробуй забрать редкий Telegram-подарок.</p></div><div class="heading-chip">✦ 11 КЕЙСОВ</div></div>
-      <div class="case-grid all-cases">
-        <article class="case-card case-free"><div class="case-label label-free">✦ БЕСПЛАТНО</div><div class="case-art"><div class="art-glow"></div><img src="bear.png" alt="Мишка"></div><div class="case-info"><h3>За Ник</h3><p>Выполняй условие и забирай подарок</p><div class="case-bottom"><span class="free-price">FREE</span><button class="btn-open" type="button" data-case="free">Открыть →</button></div></div></article>
-        <article class="case-card case-ref"><div class="case-label label-ref">♧ РЕФЕРАЛЬНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="gift.png" alt="Подарок"></div><div class="case-info"><h3>Для друзей</h3><p>Кейс за приглашённого друга</p><div class="case-bottom"><span>1 друг</span><button class="btn-open" type="button" data-go="referrals">Открыть →</button></div></div></article>
-        <article class="case-card case-sweet"><div class="case-label label-sweet">✦ НОВИНКА</div><div class="case-art"><div class="art-glow"></div><img src="cake.png" alt="Торт"></div><div class="case-info"><h3>Сладкий</h3><p>Торты, зайки и сладкие звёзды</p><div class="case-bottom"><span><img src="star.png" alt=""> 15</span><button class="btn-open" type="button" data-case="sweet">Открыть →</button></div></div></article>
-        <article class="case-card case-rocket"><div class="case-label label-rocket">⚡ ТЕСТОВЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="rocket.png" alt="Ракета"></div><div class="case-info"><h3>Ракетный</h3><p>Подарки от 1 до 250 звёзд</p><div class="case-bottom"><span><img src="star.png" alt=""> 25</span><button class="btn-open" type="button" data-case="rocket">Открыть →</button></div></div></article>
-        <article class="case-card case-love"><div class="case-label label-love">❤ РОМАНТИЧНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="locket.png" alt="Медальон"></div><div class="case-info"><h3>Валентин</h3><p>Сердца, медальоны и кольца</p><div class="case-bottom"><span><img src="star.png" alt=""> 30</span><button class="btn-open" type="button" data-case="love">Открыть →</button></div></div></article>
-        <article class="case-card case-gold"><div class="case-label label-gold">♛ РЕДКИЙ</div><div class="case-art"><div class="art-glow"></div><img src="trophy.png" alt="Кубок"></div><div class="case-info"><h3>Золотой кубок</h3><p>Повышенные шансы на ценные дропы</p><div class="case-bottom"><span><img src="star.png" alt=""> 50</span><button class="btn-open" type="button" data-case="gold">Открыть →</button></div></div></article>
-        <article class="case-card case-rich"><div class="case-label label-rich">♛ VIP</div><div class="case-art"><div class="art-glow"></div><img src="ring.png" alt="Кольцо"></div><div class="case-info"><h3>Миллионер</h3><p>Только дорогие подарки</p><div class="case-bottom"><span><img src="star.png" alt=""> 100</span><button class="btn-open" type="button" data-case="rich">Открыть →</button></div></div></article>
-        <article class="case-card case-inferno"><div class="case-label label-inferno">🔥 ХАРДКОР</div><div class="case-art"><div class="art-glow"></div><img src="signet.png" alt="Перстень"></div><div class="case-info"><h3>Инферно</h3><p>Высокий риск и ценный дроп</p><div class="case-bottom"><span><img src="star.png" alt=""> 150</span><button class="btn-open" type="button" data-case="inferno">Открыть →</button></div></div></article>
-      </div>
 
       <div class="section-title case-drops-heading"><div><div class="overline">МАКСИМАЛЬНЫЙ РИСК</div><h2>All in</h2></div><div class="drops-count">3 КЕЙСА</div></div>
       <div class="case-grid all-in-cases">
@@ -194,6 +187,18 @@
             <div class="case-bottom"><span><img src="star.png" alt=""> 20</span><button class="btn-open" type="button" data-case="cap_all_in">Открыть →</button></div>
           </div>
         </article>
+      </div>
+
+      <div class="section-title case-drops-heading"><div><div class="overline">КЛАССИКА</div><h2>Обычные кейсы</h2></div><div class="drops-count">8 КЕЙСОВ</div></div>
+      <div class="case-grid all-cases">
+        <article class="case-card case-free"><div class="case-label label-free">✦ БЕСПЛАТНО</div><div class="case-art"><div class="art-glow"></div><img src="bear.png" alt="Мишка"></div><div class="case-info"><h3>За Ник</h3><p>Выполняй условие и забирай подарок</p><div class="case-bottom"><span class="free-price">FREE</span><button class="btn-open" type="button" data-case="free">Открыть →</button></div></div></article>
+        <article class="case-card case-ref"><div class="case-label label-ref">♧ РЕФЕРАЛЬНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="gift.png" alt="Подарок"></div><div class="case-info"><h3>Для друзей</h3><p>Кейс за приглашённого друга</p><div class="case-bottom"><span>1 друг</span><button class="btn-open" type="button" data-go="referrals">Открыть →</button></div></div></article>
+        <article class="case-card case-sweet"><div class="case-label label-sweet">✦ НОВИНКА</div><div class="case-art"><div class="art-glow"></div><img src="cake.png" alt="Торт"></div><div class="case-info"><h3>Сладкий</h3><p>Торты, зайки и сладкие звёзды</p><div class="case-bottom"><span><img src="star.png" alt=""> 15</span><button class="btn-open" type="button" data-case="sweet">Открыть →</button></div></div></article>
+        <article class="case-card case-rocket"><div class="case-label label-rocket">⚡ ТЕСТОВЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="rocket.png" alt="Ракета"></div><div class="case-info"><h3>Ракетный</h3><p>Подарки от 1 до 250 звёзд</p><div class="case-bottom"><span><img src="star.png" alt=""> 25</span><button class="btn-open" type="button" data-case="rocket">Открыть →</button></div></div></article>
+        <article class="case-card case-love"><div class="case-label label-love">❤ РОМАНТИЧНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="locket.png" alt="Медальон"></div><div class="case-info"><h3>Валентин</h3><p>Сердца, медальоны и кольца</p><div class="case-bottom"><span><img src="star.png" alt=""> 30</span><button class="btn-open" type="button" data-case="love">Открыть →</button></div></div></article>
+        <article class="case-card case-gold"><div class="case-label label-gold">♛ РЕДКИЙ</div><div class="case-art"><div class="art-glow"></div><img src="trophy.png" alt="Кубок"></div><div class="case-info"><h3>Золотой кубок</h3><p>Повышенные шансы на ценные дропы</p><div class="case-bottom"><span><img src="star.png" alt=""> 50</span><button class="btn-open" type="button" data-case="gold">Открыть →</button></div></div></article>
+        <article class="case-card case-rich"><div class="case-label label-rich">♛ VIP</div><div class="case-art"><div class="art-glow"></div><img src="ring.png" alt="Кольцо"></div><div class="case-info"><h3>Миллионер</h3><p>Только дорогие подарки</p><div class="case-bottom"><span><img src="star.png" alt=""> 100</span><button class="btn-open" type="button" data-case="rich">Открыть →</button></div></div></article>
+        <article class="case-card case-inferno"><div class="case-label label-inferno">🔥 ХАРДКОР</div><div class="case-art"><div class="art-glow"></div><img src="signet.png" alt="Перстень"></div><div class="case-info"><h3>Инферно</h3><p>Высокий риск и ценный дроп</p><div class="case-bottom"><span><img src="star.png" alt=""> 150</span><button class="btn-open" type="button" data-case="inferno">Открыть →</button></div></div></article>
       </div>
 
       <div class="note-box"><span>ⓘ</span><p>Сейчас кейсы работают в демонстрационном режиме. Для реальных оплат, баланса и сохранения инвентаря нужно подключить сервер.</p></div>
@@ -258,33 +263,21 @@
   <div class="modal-card"><button class="modal-close" type="button" id="modalClose" aria-label="Закрыть">×</button><div id="modalBody"></div></div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=2"></script>
+<script src="app.js?v=2"></script>
 <script>
 (function () {
-  const defaultAllInDrops = {
-    pepe_all_in: [
-      { name: "Мишка", image: "bear.png", chance: "99.99%", rarity: "common", value: 5 },
-      { name: "Pepe", image: "pepe.png", chance: "0.01%", rarity: "mythic", value: 5000 }
-    ],
-    dog_all_in: [
-      { name: "Мишка", image: "bear.png", chance: "99.99%", rarity: "common", value: 5 },
-      { name: "Resistance Dog", image: "dog.png", chance: "0.01%", rarity: "mythic", value: 4500 }
-    ],
-    cap_all_in: [
-      { name: "Мишка", image: "bear.png", chance: "99.99%", rarity: "common", value: 5 },
-      { name: "Durov's Cap", image: "cap.png", chance: "0.01%", rarity: "mythic", value: 6000 }
-    ]
-  };
-
-  const fallbackCatalog = {
+  const customCases = {
     pepe_all_in: {
       name: "Pepe all in",
       description: "Почти всегда падает мишка. Шанс выбить Pepe нереально мал и почти равен нулю.",
       tag: "ALL IN",
       price: 26,
       image: "pepe.png",
-      drops: defaultAllInDrops.pepe_all_in
+      drops: [
+        { name: "Мишка", image: "bear.png", chance: "99.99%", rarity: "common", value: 5 },
+        { name: "Pepe", image: "pepe.png", chance: "0.01%", rarity: "mythic", value: 5000 }
+      ]
     },
     dog_all_in: {
       name: "Resistance Dog",
@@ -292,7 +285,10 @@
       tag: "ALL IN",
       price: 20,
       image: "dog.png",
-      drops: defaultAllInDrops.dog_all_in
+      drops: [
+        { name: "Мишка", image: "bear.png", chance: "99.99%", rarity: "common", value: 5 },
+        { name: "Resistance Dog", image: "dog.png", chance: "0.01%", rarity: "mythic", value: 4500 }
+      ]
     },
     cap_all_in: {
       name: "Durov's Cap all in",
@@ -300,52 +296,151 @@
       tag: "ALL IN",
       price: 20,
       image: "cap.png",
-      drops: defaultAllInDrops.cap_all_in
+      drops: [
+        { name: "Мишка", image: "bear.png", chance: "99.99%", rarity: "common", value: 5 },
+        { name: "Durov's Cap", image: "cap.png", chance: "0.01%", rarity: "mythic", value: 6000 }
+      ]
+    },
+    free: {
+      name: "За Ник",
+      description: "Добавь бота в своё имя Telegram и открывай бесплатно.",
+      tag: "FREE CASE",
+      price: 0,
+      image: "bear.png",
+      drops: [
+        { name: "Мишка", image: "bear.png", chance: "85%", rarity: "common", value: 5 },
+        { name: "Торт", image: "cake.png", chance: "14%", rarity: "rare", value: 15 },
+        { name: "Ракета", image: "rocket.png", chance: "1%", rarity: "epic", value: 25 }
+      ]
+    },
+    sweet: {
+      name: "Сладкий",
+      description: "Торты, зайки и сладкие звёзды.",
+      tag: "SWEET",
+      price: 15,
+      image: "cake.png",
+      drops: [
+        { name: "Мишка", image: "bear.png", chance: "60%", rarity: "common", value: 5 },
+        { name: "Торт", image: "cake.png", chance: "30%", rarity: "rare", value: 15 },
+        { name: "Медальон", image: "locket.png", chance: "10%", rarity: "epic", value: 30 }
+      ]
+    },
+    rocket: {
+      name: "Ракетный",
+      description: "Поймай свой звёздный момент.",
+      tag: "TEST",
+      price: 25,
+      image: "rocket.png",
+      drops: [
+        { name: "Мишка", image: "bear.png", chance: "55%", rarity: "common", value: 5 },
+        { name: "Ракета", image: "rocket.png", chance: "35%", rarity: "rare", value: 25 },
+        { name: "Кубок", image: "trophy.png", chance: "10%", rarity: "epic", value: 50 }
+      ]
+    },
+    love: {
+      name: "Валентин",
+      description: "Сердца, медальоны и кольца.",
+      tag: "ROMANTIC",
+      price: 30,
+      image: "locket.png",
+      drops: [
+        { name: "Торт", image: "cake.png", chance: "50%", rarity: "common", value: 15 },
+        { name: "Медальон", image: "locket.png", chance: "38%", rarity: "rare", value: 30 },
+        { name: "Кольцо", image: "ring.png", chance: "12%", rarity: "legendary", value: 100 }
+      ]
+    },
+    gold: {
+      name: "Золотой кубок",
+      description: "Для тех, кто готов к большому дропу.",
+      tag: "RARE",
+      price: 50,
+      image: "trophy.png",
+      drops: [
+        { name: "Ракета", image: "rocket.png", chance: "50%", rarity: "common", value: 25 },
+        { name: "Кубок", image: "trophy.png", chance: "38%", rarity: "rare", value: 50 },
+        { name: "Кольцо", image: "ring.png", chance: "12%", rarity: "legendary", value: 100 }
+      ]
+    },
+    rich: {
+      name: "Миллионер",
+      description: "Только дорогие подарки.",
+      tag: "VIP",
+      price: 100,
+      image: "ring.png",
+      drops: [
+        { name: "Кубок", image: "trophy.png", chance: "55%", rarity: "rare", value: 50 },
+        { name: "Кольцо", image: "ring.png", chance: "35%", rarity: "epic", value: 100 },
+        { name: "Перстень", image: "signet.png", chance: "10%", rarity: "legendary", value: 150 }
+      ]
+    },
+    inferno: {
+      name: "Инферно",
+      description: "Высокий риск и ценный дроп.",
+      tag: "HARDCORE",
+      price: 150,
+      image: "signet.png",
+      drops: [
+        { name: "Кольцо", image: "ring.png", chance: "60%", rarity: "epic", value: 100 },
+        { name: "Перстень", image: "signet.png", chance: "32%", rarity: "legendary", value: 150 },
+        { name: "Алмаз", image: "diamond.png", chance: "8%", rarity: "mythic", value: 500 }
+      ]
     }
   };
 
-  window.caseCatalog = Object.assign({}, fallbackCatalog, window.caseCatalog || {});
-  Object.keys(fallbackCatalog).forEach((key) => {
-    window.caseCatalog[key] = Object.assign({}, fallbackCatalog[key], window.caseCatalog[key] || {});
-    if (!Array.isArray(window.caseCatalog[key].drops) || !window.caseCatalog[key].drops.length) {
-      window.caseCatalog[key].drops = fallbackCatalog[key].drops;
-    }
-  });
+  let currentCaseKey = null;
+  let isRenderingDrops = false;
 
-  function renderCaseDrops(caseKey, info) {
+  function syncCatalog() {
+    window.caseCatalog = Object.assign({}, customCases, window.caseCatalog || {});
+    Object.keys(customCases).forEach((key) => {
+      window.caseCatalog[key] = Object.assign({}, customCases[key], window.caseCatalog[key] || {});
+      if (!Array.isArray(window.caseCatalog[key].drops) || !window.caseCatalog[key].drops.length) {
+        window.caseCatalog[key].drops = customCases[key].drops;
+      }
+    });
+  }
+
+  function renderDropsForCase(caseKey) {
+    if (!caseKey || isRenderingDrops) return;
+    syncCatalog();
+
     const grid = document.getElementById("caseDropGrid");
     const countEl = document.getElementById("detailDropsCount");
     if (!grid) return;
 
-    const drops = (info && Array.isArray(info.drops) && info.drops.length)
-      ? info.drops
-      : (defaultAllInDrops[caseKey] || []);
+    const info = window.caseCatalog[caseKey] || customCases[caseKey];
+    const drops = (info && Array.isArray(info.drops)) ? info.drops : [];
 
-    if (!drops.length) {
-      grid.innerHTML = '<div class="feed-empty">Список предметов для этого кейса пока не задан.</div>';
-      if (countEl) countEl.textContent = "0 ПРЕДМЕТОВ";
-      return;
+    isRenderingDrops = true;
+    try {
+      if (!drops.length) {
+        grid.innerHTML = '<div class="feed-empty">Предметы не найдены.</div>';
+        if (countEl) countEl.textContent = "0 ПРЕДМЕТОВ";
+        return;
+      }
+
+      if (countEl) {
+        countEl.textContent = drops.length + (drops.length === 1 ? " ПРЕДМЕТ" : (drops.length < 5 ? " ПРЕДМЕТА" : " ПРЕДМЕТОВ"));
+      }
+
+      grid.innerHTML = drops.map((item) => {
+        const rarity = item.rarity || "common";
+        const chanceText = item.chance || "—";
+        const valueText = typeof item.value === "number" ? (item.value + " ★") : "";
+        return `
+          <article class="case-drop-card rarity-${rarity}" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px;border-radius:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
+            <div class="drop-chance" style="align-self:flex-end;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.08);">${chanceText}</div>
+            <div class="drop-art" style="margin:10px 0;"><img src="${item.image}" alt="${item.name}" style="width:68px;height:68px;object-fit:contain;"></div>
+            <div class="drop-meta" style="text-align:center;">
+              <b style="display:block;font-size:13px;">${item.name}</b>
+              ${valueText ? `<small style="opacity:0.75;font-size:12px;">${valueText}</small>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+    } finally {
+      setTimeout(() => { isRenderingDrops = false; }, 20);
     }
-
-    if (countEl) {
-      countEl.textContent = drops.length + (drops.length === 1 ? " ПРЕДМЕТ" : (drops.length < 5 ? " ПРЕДМЕТА" : " ПРЕДМЕТОВ"));
-    }
-
-    grid.innerHTML = drops.map((item) => {
-      const rarity = item.rarity || "common";
-      const chanceText = item.chance || "—";
-      const valueText = typeof item.value === "number" ? (item.value + " ★") : "";
-      return `
-        <article class="case-drop-card rarity-${rarity}">
-          <div class="drop-chance">${chanceText}</div>
-          <div class="drop-art"><img src="${item.image}" alt="${item.name}"></div>
-          <div class="drop-meta">
-            <b>${item.name}</b>
-            ${valueText ? `<small>${valueText}</small>` : ""}
-          </div>
-        </article>
-      `;
-    }).join("");
   }
 
   const pageTitles = {
@@ -373,14 +468,10 @@
     });
 
     const crumb = document.getElementById("crumbName");
-    if (crumb) {
-      crumb.textContent = pageTitles[pageName] || pageName;
-    }
+    if (crumb) crumb.textContent = pageTitles[pageName] || pageName;
 
     const sidebar = document.querySelector(".sidebar");
-    if (sidebar) {
-      sidebar.classList.remove("open");
-    }
+    if (sidebar) sidebar.classList.remove("open");
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -412,11 +503,12 @@
     const caseBtn = target.closest("[data-case]");
     if (caseBtn) {
       const caseKey = caseBtn.getAttribute("data-case");
-      event.preventDefault();
-      event.stopPropagation();
+      currentCaseKey = caseKey;
+      syncCatalog();
+
       showPage("case-detail");
 
-      const info = (window.caseCatalog && window.caseCatalog[caseKey]) || fallbackCatalog[caseKey];
+      const info = window.caseCatalog[caseKey] || customCases[caseKey];
       if (info) {
         const nameEl = document.getElementById("detailCaseName");
         const descEl = document.getElementById("detailCaseDescription");
@@ -433,12 +525,9 @@
         if (openBtn) openBtn.setAttribute("data-active-case", caseKey);
       }
 
-      setTimeout(() => {
-        const grid = document.getElementById("caseDropGrid");
-        if (grid && (!grid.children.length || grid.querySelector(".feed-empty"))) {
-          renderCaseDrops(caseKey, info);
-        }
-      }, 60);
+      renderDropsForCase(caseKey);
+      setTimeout(() => renderDropsForCase(caseKey), 50);
+      setTimeout(() => renderDropsForCase(caseKey), 200);
       return;
     }
 
@@ -452,6 +541,18 @@
   }, true);
 
   window.addEventListener("DOMContentLoaded", function () {
+    syncCatalog();
+
+    const dropGrid = document.getElementById("caseDropGrid");
+    if (dropGrid && typeof MutationObserver !== "undefined") {
+      const observer = new MutationObserver(() => {
+        if (currentCaseKey && dropGrid.children.length === 0) {
+          renderDropsForCase(currentCaseKey);
+        }
+      });
+      observer.observe(dropGrid, { childList: true });
+    }
+
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
       try {
