@@ -122,7 +122,7 @@
     </section>
 
     <section class="page" id="page-cases">
-      <div class="page-heading"><div><div class="overline">КОЛЛЕКЦИЯ ПОДАРКОВ</div><h1>Все кейсы</h1><p>Выбирай кейс и попробуй забрать редкий Telegram-подарок.</p></div><div class="heading-chip">✦ 7 КЕЙСОВ</div></div>
+      <div class="page-heading"><div><div class="overline">КОЛЛЕКЦИЯ ПОДАРКОВ</div><h1>Все кейсы</h1><p>Выбирай кейс и попробуй забрать редкий Telegram-подарок.</p></div><div class="heading-chip">✦ 8 КЕЙСОВ</div></div>
       <div class="case-grid all-cases">
         <article class="case-card case-free"><div class="case-label label-free">✦ БЕСПЛАТНО</div><div class="case-art"><div class="art-glow"></div><img src="bear.png" alt="Мишка"></div><div class="case-info"><h3>За Ник</h3><p>Выполняй условие и забирай подарок</p><div class="case-bottom"><span class="free-price">FREE</span><button class="btn-open" data-case="free">Открыть →</button></div></div></article>
         <article class="case-card case-ref"><div class="case-label label-ref">♧ РЕФЕРАЛЬНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="gift.png" alt="Подарок"></div><div class="case-info"><h3>Для друзей</h3><p>Кейс за приглашённого друга</p><div class="case-bottom"><span>1 друг</span><button class="btn-open" data-go="referrals">Открыть →</button></div></div></article>
@@ -195,75 +195,52 @@
   <div class="modal-card"><button class="modal-close" id="modalClose">×</button><div id="modalBody"></div></div>
 </div>
 <div class="toast" id="toast"></div>
-
-<script>
-const caseCatalog = {
-  free: {
-    name: "За Ник",
-    tag: "БЕСПЛАТНЫЙ КЕЙС",
-    description: "Добавь @GiftFarmDep_bot в своё имя Telegram и забирай звёзды и подарки.",
-    price: 0,
-    image: "bear.png",
-    pool: ["s1", "s3", "s5", "s8", "s10", "bear"],
-    weights: [30, 25, 20, 12, 8, 5]
-  },
-  sweet: {
-    name: "Сладкий",
-    tag: "НОВИНКА",
-    description: "Торты, зайки и сладкие звёзды — идеальный кейс для лёгкого старта.",
-    price: 15,
-    image: "cake.png",
-    pool: ["s1", "s3", "s5", "s8", "bear", "bunny", "cake"],
-    weights: [20, 22, 20, 14, 10, 8, 6]
-  },
-  love: {
-    name: "Валентин",
-    tag: "РОМАНТИЧНЫЙ",
-    description: "Сердца, медальоны и кольца для тех, кто верит в удачу и любовь.",
-    price: 30,
-    image: "locket.png",
-    pool: ["s3", "s5", "s8", "s10", "cake", "locket", "ring"],
-    weights: [15, 18, 18, 14, 12, 13, 10]
-  },
-  rocket: {
-    name: "Ракетный",
-    tag: "ТЕСТОВЫЙ КЕЙС",
-    description: "Запускай удачу на орбиту. Внутри — звёзды и ценные Telegram-подарки.",
-    price: 25,
-    image: "rocket.png",
-    pool: ["s1", "s3", "s5", "s8", "s10", "rocket", "gift", "trophy", "diamond"],
-    weights: [10, 15, 20, 20, 15, 10, 5, 3, 2]
-  },
-  gold: {
-    name: "Золотой кубок",
-    tag: "РЕДКИЙ КЕЙС",
-    description: "Премиальный кейс с повышенными шансами на ценные и редкие дропы.",
-    price: 50,
-    image: "trophy.png",
-    pool: ["s3", "s5", "s8", "s10", "bear", "chimp", "trophy", "signet", "diamond"],
-    weights: [5, 10, 15, 18, 14, 12, 12, 9, 5]
-  },
-  rich: {
-    name: "Миллионер",
-    tag: "VIP КЕЙС",
-    description: "Только дорогие подарки: обезьянки, перстни и кольца. Для больших ставок.",
-    price: 100,
-    image: "ring.png",
-    pool: ["s10", "gift", "chimp", "locket", "signet", "diamond", "ring"],
-    weights: [15, 15, 18, 14, 14, 12, 12]
-  },
-  inferno: {
-    name: "Инферно",
-    tag: "ХАРДКОР",
-    description: "Высокий риск — максимальный дроп. Сгорает почти всё, но и кольцо ближе.",
-    price: 150,
-    image: "signet.png",
-    pool: ["s1", "s5", "bear", "bunny", "chimp", "signet", "ring"],
-    weights: [25, 18, 15, 12, 12, 10, 8]
-  }
-};
-</script>
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script>
+(function () {
+  const pageTitles = {
+    home: "Главная",
+    cases: "Все кейсы",
+    "case-detail": "Кейс",
+    upgrade: "Апгрейдер",
+    inventory: "Инвентарь",
+    referrals: "Рефералы",
+    profile: "Мой профиль",
+    admin: "Админ-панель"
+  };
+
+  function openSection(pageName) {
+    if (!pageName) return;
+    const targetSection = document.getElementById("page-" + pageName);
+    if (!targetSection) return;
+
+    document.querySelectorAll(".page").forEach((sec) => {
+      sec.classList.toggle("active", sec.id === "page-" + pageName);
+    });
+
+    document.querySelectorAll(".nav-link[data-page]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.page === pageName);
+    });
+
+    const crumb = document.getElementById("crumbName");
+    if (crumb) {
+      crumb.textContent = pageTitles[pageName] || pageName;
+    }
+
+    document.querySelector(".sidebar")?.classList.remove("open");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-page], [data-go]");
+    if (!trigger) return;
+    const pageName = trigger.dataset.page || trigger.dataset.go;
+    if (!pageName) return;
+    if (trigger.tagName === "A") event.preventDefault();
+    openSection(pageName);
+  });
+})();
+</script>
 </body>
 </html>
