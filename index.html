@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     .games-switcher {
@@ -184,11 +184,12 @@
       transform: translate(0px, 0px);
       transition: transform 0.08s linear;
     }
-    .rocket-svg {
-      width: 106px;
-      height: 106px;
-      overflow: visible;
-      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.35));
+    .rocket-photo-img {
+      width: 104px;
+      height: 104px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.4));
+      transition: opacity 0.15s ease;
     }
     .rocket-trail-dot {
       position: absolute;
@@ -359,7 +360,7 @@
     </nav>
     <div class="side-bottom">
       <div class="support-card"><div class="support-symbol">✦</div><b>Нужна помощь?</b><small>Мы всегда на связи</small><a href="https://t.me/GiftFarmDep_bot" target="_blank" rel="noreferrer">Написать нам ↗</a></div>
-      <div class="side-foot"><span class="green-dot"></span> Система работает <small>v1.4 • Gift Farm</small></div>
+      <div class="side-foot"><span class="green-dot"></span> Система работает <small>v1.5 • Gift Farm</small></div>
     </div>
   </aside>
 
@@ -581,25 +582,7 @@
             <div class="rocket-timer-pill" id="rocketTimerPill">Ставки: 10.0s</div>
 
             <div class="rocket-vehicle-wrap" id="rocketVehicleWrap">
-              <!-- Ракета в стиле фото 1 -->
-              <svg class="rocket-svg" id="rocketSvg" viewBox="0 0 120 120" aria-label="Ракета">
-                <!-- Задний плавник -->
-                <polygon points="22,64 8,54 18,78" fill="#ea580c" stroke="#18122b" stroke-width="3" stroke-linejoin="round"/>
-                <!-- Пламя из сопла -->
-                <path d="M24,84 C8,90 4,104 14,112 C20,106 24,108 26,115 C36,108 38,96 32,88 Z" fill="#f97316"/>
-                <path d="M25,87 C15,92 13,100 18,105 C22,101 25,103 27,107 C32,102 32,94 29,89 Z" fill="#fde047"/>
-                <!-- Корпус ракеты -->
-                <path d="M26,76 C34,44 64,20 98,18 C96,52 72,82 40,90 Z" fill="#2563eb" stroke="#18122b" stroke-width="3.5" stroke-linejoin="round"/>
-                <!-- Серебристая носовая часть и полоса -->
-                <path d="M66,24 C78,20 89,18 98,18 C98,27 96,38 92,50 L66,24 Z" fill="#e2e8f0" stroke="#18122b" stroke-width="3.5" stroke-linejoin="round"/>
-                <path d="M46,42 L74,70 L66,78 L38,50 Z" fill="#f8fafc" stroke="#18122b" stroke-width="3" stroke-linejoin="round"/>
-                <!-- Нижний плавник -->
-                <polygon points="44,92 56,108 62,88" fill="#f97316" stroke="#18122b" stroke-width="3" stroke-linejoin="round"/>
-                <!-- Иллюминатор -->
-                <circle cx="72" cy="44" r="13" fill="#1e293b" stroke="#cbd5e1" stroke-width="3"/>
-                <circle cx="72" cy="44" r="9.5" fill="#38bdf8"/>
-                <circle cx="69" cy="41" r="3.5" fill="#e0f2fe" opacity="0.9"/>
-              </svg>
+              <img class="rocket-photo-img" id="rocketPhotoImg" src="rocket.png" alt="Ракета">
 
               <!-- Взрыв в стиле фото 2 -->
               <div class="rocket-explosion" id="rocketExplosion" aria-hidden="true">
@@ -693,8 +676,8 @@
   <div class="modal-card"><button class="modal-close" type="button" id="modalClose" aria-label="Закрыть">×</button><div id="modalBody"></div></div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="app.js?v=5"></script>
 <script>
 (function () {
   const customCases = {
@@ -885,8 +868,8 @@
     activeBetItem: null,
     cashedOut: false,
     roundsSinceDrain: 0,
-    nextDrainTarget: Math.floor(Math.random() * 4) + 1, // слив каждые 1..4 раунда
-    penaltyRoundsLeft: 0 // после полёта >= 5x (5..100x) след. 5 ставок с шансом 80% взрываются на 1.00x
+    nextDrainTarget: Math.floor(Math.random() * 4) + 1,
+    penaltyRoundsLeft: 0
   };
 
   function getInventoryItems() {
@@ -1042,7 +1025,6 @@
         btn.textContent = "ПОСТАВИТЬ СТАВКУ";
       }
     } else if (rocketState.phase === "flying") {
-      // Во время полёта ставку нельзя поставить или отменить — только забрать
       if (rocketState.activeBetItem && !rocketState.cashedOut) {
         const currentWin = Math.max(1, Math.round(rocketState.activeBetItem.value * rocketState.currentMult));
         btn.disabled = false;
@@ -1053,14 +1035,12 @@
         btn.textContent = rocketState.cashedOut ? "ЗАБРАНО" : "РАКЕТА В ПОЛЁТЕ";
       }
     } else {
-      // Взрыв: ждём 10с таймер ставок
       btn.disabled = true;
       btn.textContent = "ЖДИ ТАЙМЕР 10С";
     }
   }
 
   function computeCrashPoint() {
-    // 1) Штраф после залёта на 5x..100x: следующие 5 ставок с шансом 80% взрываются на 1.00x
     if (rocketState.penaltyRoundsLeft > 0) {
       rocketState.penaltyRoundsLeft--;
       if (Math.random() < 0.80) {
@@ -1068,7 +1048,6 @@
       }
     }
 
-    // 2) Гарантированный слив через 1-2-3-4 раунда
     rocketState.roundsSinceDrain++;
     if (rocketState.roundsSinceDrain >= rocketState.nextDrainTarget) {
       rocketState.roundsSinceDrain = 0;
@@ -1076,7 +1055,6 @@
       return Number((1.00 + Math.random() * 0.25).toFixed(2));
     }
 
-    // 3) Обычный полёт (включая редкие 5x..100x)
     const roll = Math.random();
     if (roll < 0.04) {
       return Number((40 + Math.random() * 60).toFixed(2));
@@ -1127,7 +1105,7 @@
     rocketState.currentMult = 1.00;
     rocketState.cashedOut = false;
 
-    const svg = document.getElementById("rocketSvg");
+    const rocketImg = document.getElementById("rocketPhotoImg");
     const boom = document.getElementById("rocketExplosion");
     const wrap = document.getElementById("rocketVehicleWrap");
     const multEl = document.getElementById("rocketMultText");
@@ -1136,7 +1114,7 @@
     const statusEl = document.getElementById("rocketStatusText");
 
     if (boom) boom.classList.remove("active");
-    if (svg) svg.style.opacity = "1";
+    if (rocketImg) rocketImg.style.opacity = "1";
     if (wrap) wrap.style.transform = "translate(0px, 0px)";
     if (multEl) {
       multEl.textContent = "1.00x";
@@ -1183,14 +1161,14 @@
     clearInterval(rocketState.flightId);
     rocketState.phase = "exploded";
 
-    const svg = document.getElementById("rocketSvg");
+    const rocketImg = document.getElementById("rocketPhotoImg");
     const boom = document.getElementById("rocketExplosion");
     const multEl = document.getElementById("rocketMultText");
     const phaseBadge = document.getElementById("rocketPhaseBadge");
     const timerPill = document.getElementById("rocketTimerPill");
     const statusEl = document.getElementById("rocketStatusText");
 
-    if (svg) svg.style.opacity = "0";
+    if (rocketImg) rocketImg.style.opacity = "0";
     if (boom) boom.classList.add("active");
 
     if (multEl) {
@@ -1200,7 +1178,6 @@
     if (phaseBadge) phaseBadge.textContent = "Взрыв";
     if (timerPill) timerPill.textContent = "Рестарт 10.0s";
 
-    // Штраф на следующие 5 ставок после залёта >= 5x..100x
     if (rocketState.crashAt >= 5.0 || rocketState.currentMult >= 5.0) {
       rocketState.penaltyRoundsLeft = 5;
     }
@@ -1287,13 +1264,11 @@
   function handleRocketActionClick() {
     if (rocketState.phase === "betting") {
       if (rocketState.activeBetItem) {
-        // Отменяем ставку до взлёта и возвращаем предмет
         returnItemToStorage(rocketState.activeBetItem);
         rocketState.activeBetItem = null;
         document.getElementById("rocketStatusText").textContent = "Ставка отменена. Можешь выбрать другой подарок до конца таймера.";
         renderRocketPicker();
       } else if (rocketState.selectedItem) {
-        // Ставим выбранный предмет во время 10-секундного таймера
         rocketState.activeBetItem = Object.assign({}, rocketState.selectedItem);
         removeItemFromStorage(rocketState.selectedItem);
         rocketState.selectedItem = null;
