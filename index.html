@@ -19,20 +19,20 @@
     <div class="side-profile">
       <img id="sideAvatar" src="bear.png" alt="">
       <div class="side-user"><b id="sideName">Игрок</b><small><i></i> В сети</small></div>
-      <button class="dots" aria-label="Профиль" data-go="profile">•••</button>
+      <button class="dots" type="button" aria-label="Профиль" data-go="profile">•••</button>
     </div>
     <div class="nav-caption">МЕНЮ</div>
     <nav class="navigation">
-      <button class="nav-link active" data-page="home"><span class="nav-ico">⌂</span>Главная <span class="nav-arrow">›</span></button>
-      <button class="nav-link" data-page="cases"><span class="nav-ico">▣</span>Все кейсы</button>
-      <button class="nav-link" data-page="upgrade"><span class="nav-ico">↗</span>Апгрейдер <span class="nav-hot">HOT</span></button>
-      <button class="nav-link" data-page="inventory"><span class="nav-ico">▤</span>Инвентарь</button>
-      <button class="nav-link" data-page="referrals"><span class="nav-ico">♧</span>Рефералы</button>
+      <button class="nav-link active" type="button" data-page="home"><span class="nav-ico">⌂</span>Главная <span class="nav-arrow">›</span></button>
+      <button class="nav-link" type="button" data-page="cases"><span class="nav-ico">▣</span>Все кейсы</button>
+      <button class="nav-link" type="button" data-page="upgrade"><span class="nav-ico">↗</span>Апгрейдер <span class="nav-hot">HOT</span></button>
+      <button class="nav-link" type="button" data-page="inventory"><span class="nav-ico">▤</span>Инвентарь</button>
+      <button class="nav-link" type="button" data-page="referrals"><span class="nav-ico">♧</span>Рефералы</button>
     </nav>
     <div class="nav-caption nav-caption-second">АККАУНТ</div>
     <nav class="navigation">
-      <button class="nav-link" data-page="profile"><span class="nav-ico">◉</span>Мой профиль</button>
-      <button class="nav-link hidden" id="adminNav" data-page="admin"><span class="nav-ico">⚙</span>Админ-панель</button>
+      <button class="nav-link" type="button" data-page="profile"><span class="nav-ico">◉</span>Мой профиль</button>
+      <button class="nav-link hidden" type="button" id="adminNav" data-page="admin"><span class="nav-ico">⚙</span>Админ-панель</button>
     </nav>
     <div class="side-bottom">
       <div class="support-card"><div class="support-symbol">✦</div><b>Нужна помощь?</b><small>Мы всегда на связи</small><a href="https://t.me/GiftFarmDep_bot" target="_blank" rel="noreferrer">Написать нам ↗</a></div>
@@ -42,12 +42,12 @@
 
   <main class="main">
     <header class="topbar">
-      <button class="mobile-menu" id="mobileMenu" aria-label="Меню">☰</button>
+      <button class="mobile-menu" type="button" id="mobileMenu" aria-label="Меню">☰</button>
       <div class="crumb"><span>GIFT FARM</span><b>/</b><strong id="crumbName">Главная</strong></div>
       <div class="top-actions">
         <div class="balance-pill"><img src="star.png" alt=""><span id="balance">0</span><small>Звёзд</small></div>
-        <button class="add-balance" id="depositBtn"><span>＋</span> Пополнить</button>
-        <button class="top-avatar" data-go="profile"><img id="topAvatar" src="bear.png" alt=""></button>
+        <button class="add-balance" type="button" id="depositBtn"><span>＋</span> Пополнить</button>
+        <button class="top-avatar" type="button" data-go="profile"><img id="topAvatar" src="bear.png" alt=""></button>
       </div>
     </header>
 
@@ -57,7 +57,7 @@
           <div class="live-kicker"><span class="pulse"></span> ПЛАТФОРМА TELEGRAM-ПОДАРКОВ</div>
           <h1>ТВОЯ УДАЧА<br><em>В ТВОИХ РУКАХ</em></h1>
           <p>Открывай кейсы, собирай редкие подарки<br>и улучшай свою коллекцию.</p>
-          <div class="hero-buttons"><button class="btn-gold" data-go="cases">Выбрать кейс <span>→</span></button><button class="btn-glass" data-go="upgrade">Попробовать апгрейд</button></div>
+          <div class="hero-buttons"><button class="btn-gold" type="button" data-go="cases">Выбрать кейс <span>→</span></button><button class="btn-glass" type="button" data-go="upgrade">Попробовать апгрейд</button></div>
           <div class="hero-trust"><span>✦</span> Бесплатный кейс каждый день <b>•</b> Новые дропы каждую минуту</div>
         </div>
         <div class="hero-visual">
@@ -75,35 +75,35 @@
         <div class="quick-stat"><div class="stat-icon blue-icon">♛</div><div><small>Лучший дроп за 24 часа</small><b id="homeBest">—</b></div><span class="stat-spark">✦</span></div>
       </div>
 
-      <div class="section-title"><div><div class="overline">ПОПРОБУЙ СВОЮ УДАЧУ</div><h2>Популярные кейсы</h2></div><button class="text-link" data-go="cases">Все кейсы <span>→</span></button></div>
+      <div class="section-title"><div><div class="overline">ПОПРОБУЙ СВОЮ УДАЧУ</div><h2>Популярные кейсы</h2></div><button class="text-link" type="button" data-go="cases">Все кейсы <span>→</span></button></div>
       <div class="case-grid">
         <article class="case-card case-free">
           <div class="case-label label-free">✦ БЕСПЛАТНО</div><div class="case-art"><div class="art-glow"></div><img src="bear.png" alt="Мишка"></div>
-          <div class="case-info"><h3>За Ник</h3><p>Добавь бота в своё имя Telegram</p><div class="case-bottom"><span class="free-price">FREE</span><button class="btn-open" data-case="free">Открыть <b>→</b></button></div></div>
+          <div class="case-info"><h3>За Ник</h3><p>Добавь бота в своё имя Telegram</p><div class="case-bottom"><span class="free-price">FREE</span><button class="btn-open" type="button" data-case="free">Открыть <b>→</b></button></div></div>
         </article>
         <article class="case-card case-ref">
           <div class="case-label label-ref">♧ РЕФЕРАЛЬНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="gift.png" alt="Подарок"></div>
-          <div class="case-info"><h3>Для друзей</h3><p>Приглашай друзей и получай кейсы</p><div class="case-bottom"><span>1 друг</span><button class="btn-open" data-go="referrals">Получить <b>→</b></button></div></div>
+          <div class="case-info"><h3>Для друзей</h3><p>Приглашай друзей и получай кейсы</p><div class="case-bottom"><span>1 друг</span><button class="btn-open" type="button" data-go="referrals">Получить <b>→</b></button></div></div>
         </article>
         <article class="case-card case-rocket">
           <div class="case-label label-rocket">⚡ ТЕСТОВЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="rocket.png" alt="Ракета"></div>
-          <div class="case-info"><h3>Ракетный</h3><p>Поймай свой звёздный момент</p><div class="case-bottom"><span><img src="star.png" alt=""> 25</span><button class="btn-open" data-case="rocket">Открыть <b>→</b></button></div></div>
+          <div class="case-info"><h3>Ракетный</h3><p>Поймай свой звёздный момент</p><div class="case-bottom"><span><img src="star.png" alt=""> 25</span><button class="btn-open" type="button" data-case="rocket">Открыть <b>→</b></button></div></div>
         </article>
         <article class="case-card case-gold">
           <div class="case-label label-gold">♛ РЕДКИЙ</div><div class="case-art"><div class="art-glow"></div><img src="trophy.png" alt="Кубок"></div>
-          <div class="case-info"><h3>Золотой кубок</h3><p>Для тех, кто готов к большому дропу</p><div class="case-bottom"><span><img src="star.png" alt=""> 50</span><button class="btn-open" data-case="gold">Открыть <b>→</b></button></div></div>
+          <div class="case-info"><h3>Золотой кубок</h3><p>Для тех, кто готов к большому дропу</p><div class="case-bottom"><span><img src="star.png" alt=""> 50</span><button class="btn-open" type="button" data-case="gold">Открыть <b>→</b></button></div></div>
         </article>
         <article class="case-card case-sweet">
           <div class="case-label label-sweet">✦ НОВИНКА</div><div class="case-art"><div class="art-glow"></div><img src="cake.png" alt="Торт"></div>
-          <div class="case-info"><h3>Сладкий</h3><p>Торты и желейные зайки</p><div class="case-bottom"><span><img src="star.png" alt=""> 15</span><button class="btn-open" data-case="sweet">Открыть →</button></div></div>
+          <div class="case-info"><h3>Сладкий</h3><p>Торты и желейные зайки</p><div class="case-bottom"><span><img src="star.png" alt=""> 15</span><button class="btn-open" type="button" data-case="sweet">Открыть →</button></div></div>
         </article>
         <article class="case-card case-love">
           <div class="case-label label-love">❤ РОМАНТИЧНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="locket.png" alt="Медальон"></div>
-          <div class="case-info"><h3>Валентин</h3><p>Сердца и кольца</p><div class="case-bottom"><span><img src="star.png" alt=""> 30</span><button class="btn-open" data-case="love">Открыть →</button></div></div>
+          <div class="case-info"><h3>Валентин</h3><p>Сердца и кольца</p><div class="case-bottom"><span><img src="star.png" alt=""> 30</span><button class="btn-open" type="button" data-case="love">Открыть →</button></div></div>
         </article>
         <article class="case-card case-rich">
           <div class="case-label label-rich">♛ VIP</div><div class="case-art"><div class="art-glow"></div><img src="ring.png" alt="Кольцо"></div>
-          <div class="case-info"><h3>Миллионер</h3><p>Только дорогие подарки</p><div class="case-bottom"><span><img src="star.png" alt=""> 100</span><button class="btn-open" data-case="rich">Открыть →</button></div></div>
+          <div class="case-info"><h3>Миллионер</h3><p>Только дорогие подарки</p><div class="case-bottom"><span><img src="star.png" alt=""> 100</span><button class="btn-open" type="button" data-case="rich">Открыть →</button></div></div>
         </article>
       </div>
 
@@ -124,22 +124,22 @@
     <section class="page" id="page-cases">
       <div class="page-heading"><div><div class="overline">КОЛЛЕКЦИЯ ПОДАРКОВ</div><h1>Все кейсы</h1><p>Выбирай кейс и попробуй забрать редкий Telegram-подарок.</p></div><div class="heading-chip">✦ 8 КЕЙСОВ</div></div>
       <div class="case-grid all-cases">
-        <article class="case-card case-free"><div class="case-label label-free">✦ БЕСПЛАТНО</div><div class="case-art"><div class="art-glow"></div><img src="bear.png" alt="Мишка"></div><div class="case-info"><h3>За Ник</h3><p>Выполняй условие и забирай подарок</p><div class="case-bottom"><span class="free-price">FREE</span><button class="btn-open" data-case="free">Открыть →</button></div></div></article>
-        <article class="case-card case-ref"><div class="case-label label-ref">♧ РЕФЕРАЛЬНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="gift.png" alt="Подарок"></div><div class="case-info"><h3>Для друзей</h3><p>Кейс за приглашённого друга</p><div class="case-bottom"><span>1 друг</span><button class="btn-open" data-go="referrals">Открыть →</button></div></div></article>
-        <article class="case-card case-sweet"><div class="case-label label-sweet">✦ НОВИНКА</div><div class="case-art"><div class="art-glow"></div><img src="cake.png" alt="Торт"></div><div class="case-info"><h3>Сладкий</h3><p>Торты, зайки и сладкие звёзды</p><div class="case-bottom"><span><img src="star.png" alt=""> 15</span><button class="btn-open" data-case="sweet">Открыть →</button></div></div></article>
-        <article class="case-card case-rocket"><div class="case-label label-rocket">⚡ ТЕСТОВЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="rocket.png" alt="Ракета"></div><div class="case-info"><h3>Ракетный</h3><p>Подарки от 1 до 250 звёзд</p><div class="case-bottom"><span><img src="star.png" alt=""> 25</span><button class="btn-open" data-case="rocket">Открыть →</button></div></div></article>
-        <article class="case-card case-love"><div class="case-label label-love">❤ РОМАНТИЧНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="locket.png" alt="Медальон"></div><div class="case-info"><h3>Валентин</h3><p>Сердца, медальоны и кольца</p><div class="case-bottom"><span><img src="star.png" alt=""> 30</span><button class="btn-open" data-case="love">Открыть →</button></div></div></article>
-        <article class="case-card case-gold"><div class="case-label label-gold">♛ РЕДКИЙ</div><div class="case-art"><div class="art-glow"></div><img src="trophy.png" alt="Кубок"></div><div class="case-info"><h3>Золотой кубок</h3><p>Повышенные шансы на ценные дропы</p><div class="case-bottom"><span><img src="star.png" alt=""> 50</span><button class="btn-open" data-case="gold">Открыть →</button></div></div></article>
-        <article class="case-card case-rich"><div class="case-label label-rich">♛ VIP</div><div class="case-art"><div class="art-glow"></div><img src="ring.png" alt="Кольцо"></div><div class="case-info"><h3>Миллионер</h3><p>Только дорогие подарки</p><div class="case-bottom"><span><img src="star.png" alt=""> 100</span><button class="btn-open" data-case="rich">Открыть →</button></div></div></article>
-        <article class="case-card case-inferno"><div class="case-label label-inferno">🔥 ХАРДКОР</div><div class="case-art"><div class="art-glow"></div><img src="signet.png" alt="Перстень"></div><div class="case-info"><h3>Инферно</h3><p>Высокий риск и ценный дроп</p><div class="case-bottom"><span><img src="star.png" alt=""> 150</span><button class="btn-open" data-case="inferno">Открыть →</button></div></div></article>
+        <article class="case-card case-free"><div class="case-label label-free">✦ БЕСПЛАТНО</div><div class="case-art"><div class="art-glow"></div><img src="bear.png" alt="Мишка"></div><div class="case-info"><h3>За Ник</h3><p>Выполняй условие и забирай подарок</p><div class="case-bottom"><span class="free-price">FREE</span><button class="btn-open" type="button" data-case="free">Открыть →</button></div></div></article>
+        <article class="case-card case-ref"><div class="case-label label-ref">♧ РЕФЕРАЛЬНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="gift.png" alt="Подарок"></div><div class="case-info"><h3>Для друзей</h3><p>Кейс за приглашённого друга</p><div class="case-bottom"><span>1 друг</span><button class="btn-open" type="button" data-go="referrals">Открыть →</button></div></div></article>
+        <article class="case-card case-sweet"><div class="case-label label-sweet">✦ НОВИНКА</div><div class="case-art"><div class="art-glow"></div><img src="cake.png" alt="Торт"></div><div class="case-info"><h3>Сладкий</h3><p>Торты, зайки и сладкие звёзды</p><div class="case-bottom"><span><img src="star.png" alt=""> 15</span><button class="btn-open" type="button" data-case="sweet">Открыть →</button></div></div></article>
+        <article class="case-card case-rocket"><div class="case-label label-rocket">⚡ ТЕСТОВЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="rocket.png" alt="Ракета"></div><div class="case-info"><h3>Ракетный</h3><p>Подарки от 1 до 250 звёзд</p><div class="case-bottom"><span><img src="star.png" alt=""> 25</span><button class="btn-open" type="button" data-case="rocket">Открыть →</button></div></div></article>
+        <article class="case-card case-love"><div class="case-label label-love">❤ РОМАНТИЧНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="locket.png" alt="Медальон"></div><div class="case-info"><h3>Валентин</h3><p>Сердца, медальоны и кольца</p><div class="case-bottom"><span><img src="star.png" alt=""> 30</span><button class="btn-open" type="button" data-case="love">Открыть →</button></div></div></article>
+        <article class="case-card case-gold"><div class="case-label label-gold">♛ РЕДКИЙ</div><div class="case-art"><div class="art-glow"></div><img src="trophy.png" alt="Кубок"></div><div class="case-info"><h3>Золотой кубок</h3><p>Повышенные шансы на ценные дропы</p><div class="case-bottom"><span><img src="star.png" alt=""> 50</span><button class="btn-open" type="button" data-case="gold">Открыть →</button></div></div></article>
+        <article class="case-card case-rich"><div class="case-label label-rich">♛ VIP</div><div class="case-art"><div class="art-glow"></div><img src="ring.png" alt="Кольцо"></div><div class="case-info"><h3>Миллионер</h3><p>Только дорогие подарки</p><div class="case-bottom"><span><img src="star.png" alt=""> 100</span><button class="btn-open" type="button" data-case="rich">Открыть →</button></div></div></article>
+        <article class="case-card case-inferno"><div class="case-label label-inferno">🔥 ХАРДКОР</div><div class="case-art"><div class="art-glow"></div><img src="signet.png" alt="Перстень"></div><div class="case-info"><h3>Инферно</h3><p>Высокий риск и ценный дроп</p><div class="case-bottom"><span><img src="star.png" alt=""> 150</span><button class="btn-open" type="button" data-case="inferno">Открыть →</button></div></div></article>
       </div>
       <div class="note-box"><span>ⓘ</span><p>Сейчас кейсы работают в демонстрационном режиме. Для реальных оплат, баланса и сохранения инвентаря нужно подключить сервер.</p></div>
     </section>
 
     <section class="page" id="page-case-detail">
-      <div class="case-detail-back"><button class="text-link" id="caseBack">← Назад к кейсам</button><span class="heading-chip" id="detailCaseTag">CASE DROP</span></div>
+      <div class="case-detail-back"><button class="text-link" type="button" id="caseBack">← Назад к кейсам</button><span class="heading-chip" id="detailCaseTag">CASE DROP</span></div>
       <div class="case-detail-hero" id="caseDetailHero">
-        <div class="case-detail-copy"><div class="overline" id="detailCaseOverline">GIFT FARM CASE</div><h1 id="detailCaseName">Название кейса</h1><p id="detailCaseDescription">Выбери свой шанс на редкий подарок.</p><div class="case-detail-price" id="detailCasePrice">FREE</div><button class="btn-gold case-detail-open" id="startCaseBtn">ОТКРЫТЬ КЕЙС <span>→</span></button></div>
+        <div class="case-detail-copy"><div class="overline" id="detailCaseOverline">GIFT FARM CASE</div><h1 id="detailCaseName">Название кейса</h1><p id="detailCaseDescription">Выбери свой шанс на редкий подарок.</p><div class="case-detail-price" id="detailCasePrice">FREE</div><button class="btn-gold case-detail-open" type="button" id="startCaseBtn">ОТКРЫТЬ КЕЙС <span>→</span></button></div>
         <div class="case-detail-art"><div class="case-detail-halo"></div><img id="detailCaseImage" src="bear.png" alt="Подарок кейса"></div>
       </div>
       <div class="section-title case-drops-heading"><div><div class="overline">СОДЕРЖИМОЕ КЕЙСА</div><h2>Возможные дропы</h2></div><div class="drops-count" id="detailDropsCount">6 ПРЕДМЕТОВ</div></div>
@@ -156,7 +156,7 @@
           <div class="machine-meter"><div class="meter-orbit"><div class="meter-inner"><b id="chanceText">0<small>%</small></b><span>ШАНС УСПЕХА</span></div></div><div class="meter-arrow">▼</div></div>
           <div class="machine-slot target-slot" id="targetSlot"><div class="slot-placeholder"><span>✧</span><b>Выбери цель</b><small>Которую хочешь получить</small></div></div>
         </div>
-        <div class="machine-actions"><button class="btn-upgrade" id="upgradeBtn" disabled>↗  УЛУЧШИТЬ</button><div class="chance-presets"><button data-chance="2">×2</button><button data-chance="4">×4</button><button data-chance="8">×8</button><button data-chance="35">35%</button><button data-chance="55">55%</button><button data-chance="75">75%</button></div></div>
+        <div class="machine-actions"><button class="btn-upgrade" type="button" id="upgradeBtn" disabled>↗  УЛУЧШИТЬ</button><div class="chance-presets"><button type="button" data-chance="2">×2</button><button type="button" data-chance="4">×4</button><button type="button" data-chance="8">×8</button><button type="button" data-chance="35">35%</button><button type="button" data-chance="55">55%</button><button type="button" data-chance="75">75%</button></div></div>
       </div>
       <div class="upgrade-pickers"><div class="picker-panel"><div class="picker-heading"><b>Мои предметы</b><small>Выбери, что поставить</small></div><div class="picker-grid" id="sourcePicker"></div></div><div class="picker-panel"><div class="picker-heading"><b>Выбери цель</b><small>Предмет для апгрейда</small></div><div class="picker-grid" id="targetPicker"></div></div></div>
     </section>
@@ -164,12 +164,12 @@
     <section class="page" id="page-inventory">
       <div class="page-heading"><div><div class="overline">ТВОЯ КОЛЛЕКЦИЯ</div><h1>Инвентарь</h1><p>Все подарки, которые ты выиграл в Gift Farm.</p></div><div class="heading-chip">▤ <span id="inventoryCount">0</span> ПРЕДМЕТОВ</div></div>
       <div class="inventory-toolbar"><span>МОИ ПРЕДМЕТЫ</span><span>Сортировка: <b>Сначала новые</b></span></div>
-      <div class="inventory-wall" id="inventoryWall"><div class="inventory-empty"><div>▤</div><b>Здесь пока пусто</b><small>Открой свой первый кейс, чтобы получить подарок.</small><button class="btn-gold" data-go="cases">Перейти к кейсам →</button></div></div>
+      <div class="inventory-wall" id="inventoryWall"><div class="inventory-empty"><div>▤</div><b>Здесь пока пусто</b><small>Открой свой первый кейс, чтобы получить подарок.</small><button class="btn-gold" type="button" data-go="cases">Перейти к кейсам →</button></div></div>
     </section>
 
     <section class="page" id="page-referrals">
       <div class="page-heading"><div><div class="overline">ПРИГЛАШАЙ И ПОЛУЧАЙ</div><h1>Реферальная программа</h1><p>Зови друзей в Gift Farm и получай бонусные кейсы.</p></div><div class="heading-chip">♧ INVITE</div></div>
-      <div class="referral-banner"><div class="referral-copy"><div class="overline">ТВОЯ ССЫЛКА ПРИГЛАШЕНИЯ</div><h2>ДЕЛИСЬ УДАЧЕЙ<br><em>С ДРУЗЬЯМИ</em></h2><p>Друг переходит по твоей ссылке и открывает любой кейс —<br>ты получаешь реферальный кейс.</p><div class="ref-link-row"><input id="refLink" readonly value="Открой приложение в Telegram"><button class="btn-gold" id="copyRef">Копировать ↗</button></div></div><div class="referral-art"><div class="ref-orbit"></div><img src="gift.png" alt="Подарок"></div></div>
+      <div class="referral-banner"><div class="referral-copy"><div class="overline">ТВОЯ ССЫЛКА ПРИГЛАШЕНИЯ</div><h2>ДЕЛИСЬ УДАЧЕЙ<br><em>С ДРУЗЬЯМИ</em></h2><p>Друг переходит по твоей ссылке и открывает любой кейс —<br>ты получаешь реферальный кейс.</p><div class="ref-link-row"><input id="refLink" readonly value="Открой приложение в Telegram"><button class="btn-gold" type="button" id="copyRef">Копировать ↗</button></div></div><div class="referral-art"><div class="ref-orbit"></div><img src="gift.png" alt="Подарок"></div></div>
       <div class="quick-stats referral-stats"><div class="quick-stat"><div class="stat-icon purple-icon">♧</div><div><small>Приглашено друзей</small><b id="refCount">0</b></div></div><div class="quick-stat"><div class="stat-icon gold-icon">▣</div><div><small>Доступно кейсов</small><b id="refCases">0</b></div></div></div>
       <div class="note-box"><span>ⓘ</span><p>В демо-версии реферальная ссылка формируется на стороне браузера. Подтверждение приглашений и начисление кейсов нужно выполнять на сервере.</p></div>
     </section>
@@ -183,7 +183,7 @@
 
     <section class="page" id="page-admin">
       <div class="page-heading"><div><div class="overline">OWNER CONTROL</div><h1>Админ-панель</h1><p>Управление промокодами и настройками проекта.</p></div><div class="admin-label">● ADMIN ACCESS</div></div>
-      <div class="admin-layout"><div class="admin-panel"><div class="panel-title"><span>✦</span><div><b>Создать промокод</b><small>Для контент-мейкеров и партнёров</small></div></div><label>Название промокода</label><input id="promoCode" placeholder="Например GHOST"><label>Бонус в звёздах</label><input id="promoAmount" type="number" min="1" placeholder="549"><label>Количество активаций</label><input id="promoUses" type="number" min="1" placeholder="100"><button class="btn-gold wide" id="createPromo">＋ Создать промокод</button><p class="form-message" id="promoMessage"></p></div><div class="admin-panel"><div class="panel-title"><span>▤</span><div><b>Активные промокоды</b><small>Созданные предложения</small></div></div><div id="promoList" class="promo-list"><div class="feed-empty">Промокодов пока нет.</div></div></div></div>
+      <div class="admin-layout"><div class="admin-panel"><div class="panel-title"><span>✦</span><div><b>Создать промокод</b><small>Для контент-мейкеров и партнёров</small></div></div><label>Название промокода</label><input id="promoCode" placeholder="Например GHOST"><label>Бонус в звёздах</label><input id="promoAmount" type="number" min="1" placeholder="549"><label>Количество активаций</label><input id="promoUses" type="number" min="1" placeholder="100"><button class="btn-gold wide" type="button" id="createPromo">＋ Создать промокод</button><p class="form-message" id="promoMessage"></p></div><div class="admin-panel"><div class="panel-title"><span>▤</span><div><b>Активные промокоды</b><small>Созданные предложения</small></div></div><div id="promoList" class="promo-list"><div class="feed-empty">Промокодов пока нет.</div></div></div></div>
       <div class="admin-panel admin-stats"><div class="panel-title"><span>⌁</span><div><b>Статистика демо-сессии</b><small>Данные текущего браузера</small></div></div><div class="admin-metrics"><div><small>Открытий кейсов</small><b id="adminCases">0</b></div><div><small>Успешных апгрейдов</small><b id="adminUpgrades">0</b></div><div><small>Дропов в ленте</small><b id="adminDrops">0</b></div></div></div>
     </section>
 
@@ -192,19 +192,13 @@
 </div>
 
 <div class="modal-layer" id="modal">
-  <div class="modal-card"><button class="modal-close" id="modalClose" aria-label="Закрыть">×</button><div id="modalBody"></div></div>
+  <div class="modal-card"><button class="modal-close" type="button" id="modalClose" aria-label="Закрыть">×</button><div id="modalBody"></div></div>
 </div>
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-  const tg = window.Telegram && window.Telegram.WebApp;
-  if (tg) {
-    tg.ready();
-    tg.expand();
-  }
-
+(function () {
   const pageTitles = {
     home: "Главная",
     cases: "Все кейсы",
@@ -216,10 +210,10 @@ document.addEventListener("DOMContentLoaded", function () {
     admin: "Админ-панель"
   };
 
-  function openSection(pageName) {
+  function showPage(pageName) {
     if (!pageName) return;
-    const targetSection = document.getElementById("page-" + pageName);
-    if (!targetSection) return;
+    const section = document.getElementById("page-" + pageName);
+    if (!section) return;
 
     document.querySelectorAll(".page").forEach((sec) => {
       sec.classList.toggle("active", sec.id === "page-" + pageName);
@@ -235,37 +229,80 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const sidebar = document.querySelector(".sidebar");
-    if (sidebar) sidebar.classList.remove("open");
+    if (sidebar) {
+      sidebar.classList.remove("open");
+    }
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  const mobileMenuBtn = document.getElementById("mobileMenu");
-  if (mobileMenuBtn) {
-    mobileMenuBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
+  document.addEventListener("click", function (event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const menuToggle = target.closest("#mobileMenu");
+    if (menuToggle) {
+      event.preventDefault();
+      event.stopPropagation();
       const sidebar = document.querySelector(".sidebar");
       if (sidebar) sidebar.classList.toggle("open");
-    });
-  }
+      return;
+    }
 
-  document.addEventListener("click", function (event) {
-    const trigger = event.target.closest("[data-page], [data-go]");
-    if (trigger) {
-      const pageName = trigger.dataset.page || trigger.dataset.go;
-      if (!pageName) return;
-      if (trigger.tagName === "A") event.preventDefault();
-      openSection(pageName);
+    const navBtn = target.closest("[data-page], [data-go]");
+    if (navBtn) {
+      const dest = navBtn.getAttribute("data-page") || navBtn.getAttribute("data-go");
+      if (dest) {
+        event.preventDefault();
+        event.stopPropagation();
+        showPage(dest);
+      }
+      return;
+    }
+
+    const caseBtn = target.closest("[data-case]");
+    if (caseBtn) {
+      const caseKey = caseBtn.getAttribute("data-case");
+      event.preventDefault();
+      event.stopPropagation();
+      showPage("case-detail");
+
+      if (window.caseCatalog && window.caseCatalog[caseKey]) {
+        const info = window.caseCatalog[caseKey];
+        const nameEl = document.getElementById("detailCaseName");
+        const descEl = document.getElementById("detailCaseDescription");
+        const tagEl = document.getElementById("detailCaseTag");
+        const priceEl = document.getElementById("detailCasePrice");
+        const imgEl = document.getElementById("detailCaseImage");
+
+        if (nameEl && info.name) nameEl.textContent = info.name;
+        if (descEl && info.description) descEl.textContent = info.description;
+        if (tagEl && info.tag) tagEl.textContent = info.tag;
+        if (priceEl) priceEl.textContent = info.price === 0 ? "FREE" : (info.price + " ★");
+        if (imgEl && info.image) imgEl.src = info.image;
+      }
+      return;
     }
 
     const modal = document.getElementById("modal");
     if (modal && modal.classList.contains("open")) {
-      if (event.target.id === "modalClose" || event.target === modal) {
+      if (target.closest("#modalClose") || target === modal) {
+        event.preventDefault();
         modal.classList.remove("open");
       }
     }
+  }, true);
+
+  window.addEventListener("DOMContentLoaded", function () {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+      } catch (e) {}
+    }
   });
-});
+})();
 </script>
 </body>
 </html>
