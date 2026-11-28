@@ -45,7 +45,7 @@
       <button class="mobile-menu" id="mobileMenu">☰</button>
       <div class="crumb"><span>GIFT FARM</span><b>/</b><strong id="crumbName">Главная</strong></div>
       <div class="top-actions">
-        <div class="balance-pill"><img src="star.png"><span id="balance">0</span><small>Звёзд</small></div>
+        <div class="balance-pill"><img src="star.png" alt=""><span id="balance">0</span><small>Звёзд</small></div>
         <button class="add-balance" id="depositBtn"><span>＋</span> Пополнить</button>
         <button class="top-avatar" data-go="profile"><img id="topAvatar" src="bear.png" alt=""></button>
       </div>
@@ -87,47 +87,51 @@
         </article>
         <article class="case-card case-rocket">
           <div class="case-label label-rocket">⚡ ТЕСТОВЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="rocket.png" alt="Ракета"></div>
-          <div class="case-info"><h3>Ракетный</h3><p>Поймай свой звёздный момент</p><div class="case-bottom"><span><img src="star.png"> 25</span><button class="btn-open" data-case="rocket">Открыть <b>→</b></button></div></div>
+          <div class="case-info"><h3>Ракетный</h3><p>Поймай свой звёздный момент</p><div class="case-bottom"><span><img src="star.png" alt=""> 25</span><button class="btn-open" data-case="rocket">Открыть <b>→</b></button></div></div>
         </article>
         <article class="case-card case-gold">
           <div class="case-label label-gold">♛ РЕДКИЙ</div><div class="case-art"><div class="art-glow"></div><img src="trophy.png" alt="Кубок"></div>
-          <div class="case-info"><h3>Золотой кубок</h3><p>Для тех, кто готов к большому дропу</p><div class="case-bottom"><span><img src="star.png"> 50</span><button class="btn-open" data-case="gold">Открыть <b>→</b></button></div></div>
+          <div class="case-info"><h3>Золотой кубок</h3><p>Для тех, кто готов к большому дропу</p><div class="case-bottom"><span><img src="star.png" alt=""> 50</span><button class="btn-open" data-case="gold">Открыть <b>→</b></button></div></div>
         </article>
-              <article class="case-card case-sweet">
-          <div class="case-label label-sweet">✦ НОВИНКА</div><div class="case-art"><div class="art-glow"></div><img src="cake.png"></div>
-          <div class="case-info"><h3>Сладкий</h3><p>Торты и желейные зайки</p><div class="case-bottom"><span><img src="star.png"> 15</span><button class="btn-open" data-case="sweet">Открыть →</button></div></div>
+        <article class="case-card case-sweet">
+          <div class="case-label label-sweet">✦ НОВИНКА</div><div class="case-art"><div class="art-glow"></div><img src="cake.png" alt="Торт"></div>
+          <div class="case-info"><h3>Сладкий</h3><p>Торты и желейные зайки</p><div class="case-bottom"><span><img src="star.png" alt=""> 15</span><button class="btn-open" data-case="sweet">Открыть →</button></div></div>
         </article>
         <article class="case-card case-love">
-          <div class="case-label label-love">❤ РОМАНТИЧНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="locket.png"></div>
-          <div class="case-info"><h3>Валентин</h3><p>Сердца и кольца</p><div class="case-bottom"><span><img src="star.png"> 30</span><button class="btn-open" data-case="love">Открыть →</button></div></div>
+          <div class="case-label label-love">❤ РОМАНТИЧНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="locket.png" alt="Медальон"></div>
+          <div class="case-info"><h3>Валентин</h3><p>Сердца и кольца</p><div class="case-bottom"><span><img src="star.png" alt=""> 30</span><button class="btn-open" data-case="love">Открыть →</button></div></div>
         </article>
         <article class="case-card case-rich">
-          <div class="case-label label-rich">♛ VIP</div><div class="case-art"><div class="art-glow"></div><img src="ring.png"></div>
-          <div class="case-info"><h3>Миллионер</h3><p>Только дорогие подарки</p><div class="case-bottom"><span><img src="star.png"> 100</span><button class="btn-open" data-case="rich">Открыть →</button></div></div>
+          <div class="case-label label-rich">♛ VIP</div><div class="case-art"><div class="art-glow"></div><img src="ring.png" alt="Кольцо"></div>
+          <div class="case-info"><h3>Миллионер</h3><p>Только дорогие подарки</p><div class="case-bottom"><span><img src="star.png" alt=""> 100</span><button class="btn-open" data-case="rich">Открыть →</button></div></div>
         </article>
+      </div>
 
       <div class="section-title live-title"><div><div class="overline"><span class="pulse"></span> ПРЯМО СЕЙЧАС</div><h2>Последние дропы</h2></div><div class="expires">Исчезают через <b>60 сек.</b></div></div>
-      <div class="bottom-grid"><div class="drop-feed" id="dropFeed"><div class="feed-empty">Пока нет дропов — будь первым!</div></div>
-        <aside class="top-drop-card"><div class="top-drop-heading"><span>♛</span><div><b>ТОП-ДРОП 24Ч</b><small>Самый дорогой предмет</small></div></div><div class="top-drop-art"><div class="top-drop-halo"></div><img id="topDropImage" src="diamond.png" alt="Алмаз"></div><h3 id="topDropName">Ожидаем победителя</h3><div class="top-drop-value" id="topDropValue">— <img src="star.png"></div><div class="top-drop-player" id="topDropPlayer">Стань первым победителем!</div><div class="top-drop-foot" id="topDropTimer">Обновляется за последние 24 часа</div></aside>
+      <div class="bottom-grid">
+        <div class="drop-feed" id="dropFeed"><div class="feed-empty">Пока нет дропов — будь первым!</div></div>
+        <aside class="top-drop-card">
+          <div class="top-drop-heading"><span>♛</span><div><b>ТОП-ДРОП 24Ч</b><small>Самый дорогой предмет</small></div></div>
+          <div class="top-drop-art"><div class="top-drop-halo"></div><img id="topDropImage" src="diamond.png" alt="Алмаз"></div>
+          <h3 id="topDropName">Ожидаем победителя</h3>
+          <div class="top-drop-value" id="topDropValue">— <img src="star.png" alt=""></div>
+          <div class="top-drop-player" id="topDropPlayer">Стань первым победителем!</div>
+          <div class="top-drop-foot" id="topDropTimer">Обновляется за последние 24 часа</div>
+        </aside>
       </div>
     </section>
 
     <section class="page" id="page-cases">
-      <div class="page-heading"><div><div class="overline">КОЛЛЕКЦИЯ ПОДАРКОВ</div><h1>Все кейсы</h1><p>Выбирай кейс и попробуй забрать редкий Telegram-подарок.</p></div><div class="heading-chip">✦ 4 КЕЙСА</div></div>
+      <div class="page-heading"><div><div class="overline">КОЛЛЕКЦИЯ ПОДАРКОВ</div><h1>Все кейсы</h1><p>Выбирай кейс и попробуй забрать редкий Telegram-подарок.</p></div><div class="heading-chip">✦ 7 КЕЙСОВ</div></div>
       <div class="case-grid all-cases">
-        <article class="case-card case-free"><div class="case-label label-free">✦ БЕСПЛАТНО</div><div class="case-art"><div class="art-glow"></div><img src="bear.png"></div><div class="case-info"><h3>За Ник</h3><p>Выполняй условие и забирай подарок</p><div class="case-bottom"><span class="free-price">FREE</span><button class="btn-open" data-case="free">Открыть →</button></div></div></article>
-        <article class="case-card case-ref"><div class="case-label label-ref">♧ РЕФЕРАЛЬНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="gift.png"></div><div class="case-info"><h3>Для друзей</h3><p>Кейс за приглашённого друга</p><div class="case-bottom"><span>1 друг</span><button class="btn-open" data-go="referrals">Открыть →</button></div></div></article>
-        <article class="case-card case-rocket"><div class="case-label label-rocket">⚡ ТЕСТОВЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="rocket.png"></div><div class="case-info"><h3>Ракетный</h3><p>Подарки от 1 до 250 звёзд</p><div class="case-bottom"><span><img src="star.png"> 25</span><button class="btn-open" data-case="rocket">Открыть →</button></div></div></article>
-        <article class="case-card case-gold"><div class="case-label label-gold">♛ РЕДКИЙ</div><div class="case-art"><div class="art-glow"></div><img src="trophy.png"></div><div class="case-info"><h3>Золотой кубок</h3><p>Повышенные шансы на ценные дропы</p><div class="case-bottom"><span><img src="star.png"> 50</span><button class="btn-open" data-case="gold">Открыть →</button></div></div></article>
-      const caseCatalog={
- free:{name:"За Ник",tag:"БЕСПЛАТНЫЙ КЕЙС",description:"Добавь @GiftFarmDep_bot в своё имя Telegram и забирай звёзды и подарки.",price:0,image:"bear.png",pool:["s1","s3","s5","s8","s10","bear"],weights:[30,25,20,12,8,5]},
- sweet:{name:"Сладкий",tag:"НОВИНКА",description:"Торты, зайки и сладкие звёзды — идеальный кейс для лёгкого старта.",price:15,image:"cake.png",pool:["s1","s3","s5","s8","bear","bunny","cake"],weights:[20,22,20,14,10,8,6]},
- love:{name:"Валентин",tag:"РОМАНТИЧНЫЙ",description:"Сердца, медальоны и кольца для тех, кто верит в удачу и любовь.",price:30,image:"locket.png",pool:["s3","s5","s8","s10","cake","locket","ring"],weights:[15,18,18,14,12,13,10]},
- rocket:{name:"Ракетный",tag:"ТЕСТОВЫЙ КЕЙС",description:"Запускай удачу на орбиту. Внутри — звёзды и ценные Telegram-подарки.",price:25,image:"rocket.png",pool:["s1","s3","s5","s8","s10","rocket","gift","trophy","diamond"],weights:[10,15,20,20,15,10,5,3,2]},
- gold:{name:"Золотой кубок",tag:"РЕДКИЙ КЕЙС",description:"Премиальный кейс с повышенными шансами на ценные и редкие дропы.",price:50,image:"trophy.png",pool:["s3","s5","s8","s10","bear","chimp","trophy","signet","diamond"],weights:[5,10,15,18,14,12,12,9,5]},
- rich:{name:"Миллионер",tag:"VIP КЕЙС",description:"Только дорогие подарки: обезьянки, перстни и кольца. Для больших ставок.",price:100,image:"ring.png",pool:["s10","gift","chimp","locket","signet","diamond","ring"],weights:[15,15,18,14,14,12,12]},
- inferno:{name:"Инферно",tag:"ХАРДКОР",description:"Высокий риск — максимальный дроп. Сгорает почти всё, но и кольцо ближе.",price:150,image:"signet.png",pool:["s1","s5","bear","bunny","chimp","signet","ring"],weights:[25,18,15,12,12,10,8]}
-};
+        <article class="case-card case-free"><div class="case-label label-free">✦ БЕСПЛАТНО</div><div class="case-art"><div class="art-glow"></div><img src="bear.png" alt="Мишка"></div><div class="case-info"><h3>За Ник</h3><p>Выполняй условие и забирай подарок</p><div class="case-bottom"><span class="free-price">FREE</span><button class="btn-open" data-case="free">Открыть →</button></div></div></article>
+        <article class="case-card case-ref"><div class="case-label label-ref">♧ РЕФЕРАЛЬНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="gift.png" alt="Подарок"></div><div class="case-info"><h3>Для друзей</h3><p>Кейс за приглашённого друга</p><div class="case-bottom"><span>1 друг</span><button class="btn-open" data-go="referrals">Открыть →</button></div></div></article>
+        <article class="case-card case-sweet"><div class="case-label label-sweet">✦ НОВИНКА</div><div class="case-art"><div class="art-glow"></div><img src="cake.png" alt="Торт"></div><div class="case-info"><h3>Сладкий</h3><p>Торты, зайки и сладкие звёзды</p><div class="case-bottom"><span><img src="star.png" alt=""> 15</span><button class="btn-open" data-case="sweet">Открыть →</button></div></div></article>
+        <article class="case-card case-rocket"><div class="case-label label-rocket">⚡ ТЕСТОВЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="rocket.png" alt="Ракета"></div><div class="case-info"><h3>Ракетный</h3><p>Подарки от 1 до 250 звёзд</p><div class="case-bottom"><span><img src="star.png" alt=""> 25</span><button class="btn-open" data-case="rocket">Открыть →</button></div></div></article>
+        <article class="case-card case-love"><div class="case-label label-love">❤ РОМАНТИЧНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="locket.png" alt="Медальон"></div><div class="case-info"><h3>Валентин</h3><p>Сердца, медальоны и кольца</p><div class="case-bottom"><span><img src="star.png" alt=""> 30</span><button class="btn-open" data-case="love">Открыть →</button></div></div></article>
+        <article class="case-card case-gold"><div class="case-label label-gold">♛ РЕДКИЙ</div><div class="case-art"><div class="art-glow"></div><img src="trophy.png" alt="Кубок"></div><div class="case-info"><h3>Золотой кубок</h3><p>Повышенные шансы на ценные дропы</p><div class="case-bottom"><span><img src="star.png" alt=""> 50</span><button class="btn-open" data-case="gold">Открыть →</button></div></div></article>
+        <article class="case-card case-rich"><div class="case-label label-rich">♛ VIP</div><div class="case-art"><div class="art-glow"></div><img src="ring.png" alt="Кольцо"></div><div class="case-info"><h3>Миллионер</h3><p>Только дорогие подарки</p><div class="case-bottom"><span><img src="star.png" alt=""> 100</span><button class="btn-open" data-case="rich">Открыть →</button></div></div></article>
+        <article class="case-card case-inferno"><div class="case-label label-inferno">🔥 ХАРДКОР</div><div class="case-art"><div class="art-glow"></div><img src="signet.png" alt="Перстень"></div><div class="case-info"><h3>Инферно</h3><p>Высокий риск и ценный дроп</p><div class="case-bottom"><span><img src="star.png" alt=""> 150</span><button class="btn-open" data-case="inferno">Открыть →</button></div></div></article>
       </div>
       <div class="note-box"><span>ⓘ</span><p>Сейчас кейсы работают в демонстрационном режиме. Для реальных оплат, баланса и сохранения инвентаря нужно подключить сервер.</p></div>
     </section>
@@ -165,14 +169,14 @@
 
     <section class="page" id="page-referrals">
       <div class="page-heading"><div><div class="overline">ПРИГЛАШАЙ И ПОЛУЧАЙ</div><h1>Реферальная программа</h1><p>Зови друзей в Gift Farm и получай бонусные кейсы.</p></div><div class="heading-chip">♧ INVITE</div></div>
-      <div class="referral-banner"><div class="referral-copy"><div class="overline">ТВОЯ ССЫЛКА ПРИГЛАШЕНИЯ</div><h2>ДЕЛИСЬ УДАЧЕЙ<br><em>С ДРУЗЬЯМИ</em></h2><p>Друг переходит по твоей ссылке и открывает любой кейс —<br>ты получаешь реферальный кейс.</p><div class="ref-link-row"><input id="refLink" readonly value="Открой приложение в Telegram"><button class="btn-gold" id="copyRef">Копировать ↗</button></div></div><div class="referral-art"><div class="ref-orbit"></div><img src="gift.png"></div></div>
+      <div class="referral-banner"><div class="referral-copy"><div class="overline">ТВОЯ ССЫЛКА ПРИГЛАШЕНИЯ</div><h2>ДЕЛИСЬ УДАЧЕЙ<br><em>С ДРУЗЬЯМИ</em></h2><p>Друг переходит по твоей ссылке и открывает любой кейс —<br>ты получаешь реферальный кейс.</p><div class="ref-link-row"><input id="refLink" readonly value="Открой приложение в Telegram"><button class="btn-gold" id="copyRef">Копировать ↗</button></div></div><div class="referral-art"><div class="ref-orbit"></div><img src="gift.png" alt="Подарок"></div></div>
       <div class="quick-stats referral-stats"><div class="quick-stat"><div class="stat-icon purple-icon">♧</div><div><small>Приглашено друзей</small><b id="refCount">0</b></div></div><div class="quick-stat"><div class="stat-icon gold-icon">▣</div><div><small>Доступно кейсов</small><b id="refCases">0</b></div></div></div>
       <div class="note-box"><span>ⓘ</span><p>В демо-версии реферальная ссылка формируется на стороне браузера. Подтверждение приглашений и начисление кейсов нужно выполнять на сервере.</p></div>
     </section>
 
     <section class="page" id="page-profile">
       <div class="page-heading"><div><div class="overline">ТВОЙ АККАУНТ</div><h1>Профиль игрока</h1><p>Твоя статистика и достижения в Gift Farm.</p></div></div>
-      <div class="profile-banner"><div class="profile-main"><div class="profile-avatar-wrap"><img id="profileAvatar" src="bear.png"><span class="profile-online"></span></div><div><div class="overline">GIFT FARM PLAYER</div><h2 id="profileName">Игрок</h2><p id="profileUsername">@telegram_user</p></div></div><div class="profile-badge">✦ НОВИЧОК</div></div>
+      <div class="profile-banner"><div class="profile-main"><div class="profile-avatar-wrap"><img id="profileAvatar" src="bear.png" alt=""><span class="profile-online"></span></div><div><div class="overline">GIFT FARM PLAYER</div><h2 id="profileName">Игрок</h2><p id="profileUsername">@telegram_user</p></div></div><div class="profile-badge">✦ НОВИЧОК</div></div>
       <div class="quick-stats profile-stats"><div class="quick-stat"><div class="stat-icon gold-icon">▣</div><div><small>Открыто кейсов</small><b id="profileCases">0</b></div></div><div class="quick-stat"><div class="stat-icon purple-icon">⚡</div><div><small>Апгрейдов</small><b id="profileUpgrades">0</b></div></div><div class="quick-stat"><div class="stat-icon blue-icon">⇧</div><div><small>Выводов</small><b id="profileWithdrawals">0</b></div></div><div class="quick-stat"><div class="stat-icon green-icon">▤</div><div><small>Предметов</small><b id="profileItems">0</b></div></div></div>
       <div class="history-panel"><div class="section-title"><div><div class="overline">ИСТОРИЯ</div><h2>Последние действия</h2></div></div><div id="activityList" class="activity-list"><div class="feed-empty">Активности пока нет.</div></div></div>
     </section>
@@ -191,6 +195,74 @@
   <div class="modal-card"><button class="modal-close" id="modalClose">×</button><div id="modalBody"></div></div>
 </div>
 <div class="toast" id="toast"></div>
+
+<script>
+const caseCatalog = {
+  free: {
+    name: "За Ник",
+    tag: "БЕСПЛАТНЫЙ КЕЙС",
+    description: "Добавь @GiftFarmDep_bot в своё имя Telegram и забирай звёзды и подарки.",
+    price: 0,
+    image: "bear.png",
+    pool: ["s1", "s3", "s5", "s8", "s10", "bear"],
+    weights: [30, 25, 20, 12, 8, 5]
+  },
+  sweet: {
+    name: "Сладкий",
+    tag: "НОВИНКА",
+    description: "Торты, зайки и сладкие звёзды — идеальный кейс для лёгкого старта.",
+    price: 15,
+    image: "cake.png",
+    pool: ["s1", "s3", "s5", "s8", "bear", "bunny", "cake"],
+    weights: [20, 22, 20, 14, 10, 8, 6]
+  },
+  love: {
+    name: "Валентин",
+    tag: "РОМАНТИЧНЫЙ",
+    description: "Сердца, медальоны и кольца для тех, кто верит в удачу и любовь.",
+    price: 30,
+    image: "locket.png",
+    pool: ["s3", "s5", "s8", "s10", "cake", "locket", "ring"],
+    weights: [15, 18, 18, 14, 12, 13, 10]
+  },
+  rocket: {
+    name: "Ракетный",
+    tag: "ТЕСТОВЫЙ КЕЙС",
+    description: "Запускай удачу на орбиту. Внутри — звёзды и ценные Telegram-подарки.",
+    price: 25,
+    image: "rocket.png",
+    pool: ["s1", "s3", "s5", "s8", "s10", "rocket", "gift", "trophy", "diamond"],
+    weights: [10, 15, 20, 20, 15, 10, 5, 3, 2]
+  },
+  gold: {
+    name: "Золотой кубок",
+    tag: "РЕДКИЙ КЕЙС",
+    description: "Премиальный кейс с повышенными шансами на ценные и редкие дропы.",
+    price: 50,
+    image: "trophy.png",
+    pool: ["s3", "s5", "s8", "s10", "bear", "chimp", "trophy", "signet", "diamond"],
+    weights: [5, 10, 15, 18, 14, 12, 12, 9, 5]
+  },
+  rich: {
+    name: "Миллионер",
+    tag: "VIP КЕЙС",
+    description: "Только дорогие подарки: обезьянки, перстни и кольца. Для больших ставок.",
+    price: 100,
+    image: "ring.png",
+    pool: ["s10", "gift", "chimp", "locket", "signet", "diamond", "ring"],
+    weights: [15, 15, 18, 14, 14, 12, 12]
+  },
+  inferno: {
+    name: "Инферно",
+    tag: "ХАРДКОР",
+    description: "Высокий риск — максимальный дроп. Сгорает почти всё, но и кольцо ближе.",
+    price: 150,
+    image: "signet.png",
+    pool: ["s1", "s5", "bear", "bunny", "chimp", "signet", "ring"],
+    weights: [25, 18, 15, 12, 12, 10, 8]
+  }
+};
+</script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>
