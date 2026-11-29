@@ -25,3 +25,22 @@ h1,h2,h3,.brand,.case-label,.overline,.heading-chip{font-family:'Unbounded',sans
 .detail-sweet{background:linear-gradient(140deg,#43182f,#191223)}
 .detail-love{background:linear-gradient(140deg,#4a1230,#1c0f22)}
 .detail-rich{background:linear-gradient(140deg,#3a2a0a,#171208)}
+.case-drop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.case-drop-card {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.case-drop-card img {
+    width: 100%;
+    object-fit: contain;
+}
+
+.case-drop-card b {
+    font-size: 11px;
+}
