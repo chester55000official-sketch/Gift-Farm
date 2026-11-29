@@ -25,22 +25,47 @@ h1,h2,h3,.brand,.case-label,.overline,.heading-chip{font-family:'Unbounded',sans
 .detail-sweet{background:linear-gradient(140deg,#43182f,#191223)}
 .detail-love{background:linear-gradient(140deg,#4a1230,#1c0f22)}
 .detail-rich{background:linear-gradient(140deg,#3a2a0a,#171208)}
-.case-drop-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+#caseDropGrid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100%;
 }
 
-.case-drop-card {
-    min-width: 0;
+#caseDropGrid .case-drop-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    box-sizing: border-box;
     overflow: hidden;
 }
 
-.case-drop-card img {
+#caseDropGrid .drop-card-art {
     width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#caseDropGrid .drop-card-art img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
     object-fit: contain;
 }
 
-.case-drop-card b {
+#caseDropGrid .drop-card-info {
+    min-width: 0;
+    text-align: center;
+}
+
+#caseDropGrid .drop-card-info b {
+    display: block;
     font-size: 11px;
+    overflow-wrap: break-word;
+}
+
+#caseDropGrid .drop-card-info small {
+    display: block;
+    font-size: 10px;
 }
