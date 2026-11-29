@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="theme-color" content="#101321">
+  <title>Gift Farm — открывай подарки</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=5">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    .nav-link .nav-img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .games-switcher {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .game-tab-btn {
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04);
+      color: #fff;
+      font: 700 14px 'Montserrat', sans-serif;
+      cursor: pointer;
+      transition: 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .game-tab-btn.active {
+      background: linear-gradient(135deg, #f5b942, #ff8a00);
+      color: #101321;
+      border-color: transparent;
+      box-shadow: 0 8px 24px rgba(245, 185, 66, 0.28);
+    }
+    .game-subview {
+      display: none;
+    }
+    .game-subview.active {
+      display: block;
+    }
+
+    /* Стиль ракеты в духе фото 1 и фото 2 */
+    .rocket-panel {
+      border-radius: 22px;
+      padding: 18px;
+      background: #14111f;
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 18px;
+    }
+    .rocket-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .rocket-brand-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .rocket-history {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .rocket-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      color: #e2e8f0;
+    }
+    .rocket-chip.crash {
+      color: #ff7b7b;
+      border-color: rgba(255, 92, 92, 0.35);
+      background: rgba(127, 29, 29, 0.35);
+    }
+    .rocket-chip.win {
+      color: #5eead4;
+      border-color: rgba(45, 212, 191, 0.35);
+      background: rgba(19, 78, 74, 0.35);
+    }
+    .rocket-chip.mid {
+      color: #c4b5fd;
+      border-color: rgba(167, 139, 250, 0.35);
+      background: rgba(76, 29, 149, 0.35);
+    }
+
+    .rocket-stage {
+      position: relative;
+      height: 290px;
+      border-radius: 22px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 85% 90%, rgba(251, 146, 60, 0.85) 0%, rgba(234, 88, 12, 0.45) 38%, rgba(126, 34, 206, 0.55) 72%, rgba(36, 17, 69, 0.95) 100%);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: inset 0 0 60px rgba(0,0,0,0.35);
+    }
+    .rocket-stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 15% 22%, rgba(255,255,255,0.85) 50%, transparent 60%),
+        radial-gradient(2px 2px at 38% 14%, rgba(255,255,255,0.75) 50%, transparent 60%),
+        radial-gradient(1.5px 1.5px at 64% 34%, rgba(255,255,255,0.8) 50%, transparent 60%),
+        radial-gradient(2.5px 2.5px at 82% 19%, rgba(255,255,255,0.95) 50%, transparent 60%),
+        radial-gradient(1.5px 1.5px at 28% 68%, rgba(255,255,255,0.65) 50%, transparent 60%),
+        radial-gradient(2px 2px at 56% 62%, rgba(255,255,255,0.7) 50%, transparent 60%),
+        radial-gradient(1.5px 1.5px at 74% 52%, rgba(255,255,255,0.75) 50%, transparent 60%),
+        radial-gradient(1.5px 1.5px at 12% 48%, rgba(255,255,255,0.6) 50%, transparent 60%);
+      pointer-events: none;
+    }
+    .rocket-hud-badge {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 5;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(15, 12, 24, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .rocket-hud-badge b {
+      font-size: 30px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1;
+    }
+    .rocket-hud-badge b.crashed {
+      color: #ff6b6b;
+    }
+    .rocket-hud-badge b.cashed {
+      color: #4ade80;
+    }
+    .rocket-hud-badge span {
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .rocket-timer-pill {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 5;
+      padding: 9px 14px;
+      border-radius: 14px;
+      background: rgba(15, 12, 24, 0.78);
+      border: 1px solid rgba(255,255,255,0.14);
+      font-size: 13px;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+
+    .rocket-vehicle-wrap {
+      position: absolute;
+      left: 14%;
+      bottom: 16%;
+      z-index: 4;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(0px, 0px);
+      transition: transform 0.08s linear;
+    }
+    .rocket-photo-img {
+      width: 104px;
+      height: 104px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.4));
+      transition: opacity 0.15s ease;
+    }
+    .rocket-trail-dot {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,230,150,0.95) 0%, rgba(251,146,60,0.55) 60%, transparent 100%);
+      pointer-events: none;
+      z-index: 2;
+      animation: trailFade 0.65s forwards;
+    }
+    @keyframes trailFade {
+      from { transform: scale(1); opacity: 0.9; }
+      to { transform: scale(2.1); opacity: 0; }
+    }
+
+    /* Эффект взрыва в стиле фото 2 */
+    .rocket-explosion {
+      position: absolute;
+      inset: -12px;
+      z-index: 6;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      animation: boomPop 0.28s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+    }
+    .rocket-explosion.active {
+      display: flex;
+    }
+    .rocket-explosion svg {
+      width: 138px;
+      height: 138px;
+      overflow: visible;
+    }
+    @keyframes boomPop {
+      0% { transform: scale(0.25) rotate(-14deg); opacity: 0.4; }
+      100% { transform: scale(1.08) rotate(0deg); opacity: 1; }
+    }
+
+    .rocket-bottom-caption {
+      margin-top: 12px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.68);
+      text-align: center;
+    }
+
+    .autobet-card {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .autobet-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 8px;
+    }
+    .autobet-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(10, 12, 22, 0.7);
+      color: #fff;
+      font: 700 14px 'Montserrat', sans-serif;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .autobet-presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .autobet-preset-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: #cbd5e1;
+      font: 700 12px 'Montserrat', sans-serif;
+      cursor: pointer;
+    }
+    .autobet-preset-btn.active {
+      border-color: #f5b942;
+      color: #f5b942;
+      background: rgba(245, 185, 66, 0.14);
+    }
+
+    .rocket-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 640px) {
+      .rocket-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+    .rocket-bet-box {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .rocket-bet-box img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+    .btn-rocket-go {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 16px;
+      border: none;
+      font: 800 15px 'Montserrat', sans-serif;
+      cursor: pointer;
+      background: linear-gradient(135deg, #f5b942, #ff8a00);
+      color: #101321;
+      transition: 0.2s ease;
+    }
+    .btn-rocket-go.cancel {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+    }
+    .btn-rocket-go.cashout {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(34, 197, 94, 0.35);
+    }
+    .btn-rocket-go:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="#" data-go="home"><span class="brand-icon">G</span><span>GIFT<span>FARM</span></span></a>
+    <div class="side-profile">
+      <img id="sideAvatar" src="bear.png" alt="">
+      <div class="side-user"><b id="sideName">Игрок</b><small><i></i> В сети</small></div>
+      <button class="dots" type="button" aria-label="Профиль" data-go="profile">•••</button>
+    </div>
+    <div class="nav-caption">МЕНЮ</div>
+    <nav class="navigation">
+      <button class="nav-link active" type="button" data-page="home"><span class="nav-ico">⌂</span>Главная <span class="nav-arrow">›</span></button>
+      <button class="nav-link" type="button" data-page="cases"><img class="nav-img" src="all-cases.png" alt="">Все кейсы</button>
+      <button class="nav-link" type="button" data-page="upgrade"><span class="nav-ico">🎮</span>Игры <span class="nav-hot">HOT</span></button>
+      <button class="nav-link" type="button" data-page="inventory"><span class="nav-ico">▤</span>Инвентарь</button>
+      <button class="nav-link" type="button" data-page="referrals"><span class="nav-ico">♧</span>Рефералы</button>
+    </nav>
+    <div class="nav-caption nav-caption-second">АККАУНТ</div>
+    <nav class="navigation">
+      <button class="nav-link" type="button" data-page="profile"><span class="nav-ico">◉</span>Мой профиль</button>
+      <button class="nav-link hidden" type="button" id="adminNav" data-page="admin"><span class="nav-ico">⚙</span>Админ-панель</button>
+    </nav>
+    <div class="side-bottom">
+      <div class="support-card"><div class="support-symbol">✦</div><b>Нужна помощь?</b><small>Мы всегда на связи</small><a href="https://t.me/GiftFarmDep_bot" target="_blank" rel="noreferrer">Написать нам ↗</a></div>
+      <div class="side-foot"><span class="green-dot"></span> Система работает <small>v1.5 • Gift Farm</small></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="mobile-menu" type="button" id="mobileMenu" aria-label="Меню">☰</button>
+      <div class="crumb"><span>GIFT FARM</span><b>/</b><strong id="crumbName">Главная</strong></div>
+      <div class="top-actions">
+        <div class="balance-pill"><img src="star.png" alt=""><span id="balance">0</span><small>Звёзд</small></div>
+        <button class="add-balance" type="button" id="depositBtn"><span>＋</span> Пополнить</button>
+        <button class="top-avatar" type="button" data-go="profile"><img id="topAvatar" src="bear.png" alt=""></button>
+      </div>
+    </header>
+
+    <section class="page active" id="page-home">
+      <div class="hero-banner">
+        <div class="hero-copy">
+          <div class="live-kicker"><span class="pulse"></span> ПЛАТФОРМА TELEGRAM-ПОДАРКОВ</div>
+          <h1>ТВОЯ УДАЧА<br><em>В ТВОИХ РУКАХ</em></h1>
+          <p>Открывай кейсы, собирай редкие подарки<br>и приумножай их в мини-играх.</p>
+          <div class="hero-buttons"><button class="btn-gold" type="button" data-go="cases">Выбрать кейс <span>→</span></button><button class="btn-glass" type="button" data-go="upgrade">Перейти в игры</button></div>
+          <div class="hero-trust"><span>✦</span> Бесплатный кейс каждый день <b>•</b> Новые дропы каждую минуту</div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-glow"></div><div class="hero-ring ring-one"></div><div class="hero-ring ring-two"></div>
+          <div class="float-star fs-one">✦</div><div class="float-star fs-two">✧</div>
+          <img class="hero-gift" src="gift.png" alt="Подарок">
+          <div class="hero-sticker">LUCKY<br><b>DROP!</b></div>
+        </div>
+        <div class="hero-decoration">GF</div>
+      </div>
+
+      <div class="quick-stats">
+        <div class="quick-stat"><div class="stat-icon gold-icon">▣</div><div><small>Открыто кейсов</small><b id="homeCases">0</b></div><span class="stat-spark">↗</span></div>
+        <div class="quick-stat"><div class="stat-icon purple-icon">⚡</div><div><small>Успешных апгрейдов</small><b id="homeUpgrades">0</b></div><span class="stat-spark">↗</span></div>
+        <div class="quick-stat"><div class="stat-icon blue-icon">♛</div><div><small>Лучший дроп за 24 часа</small><b id="homeBest">—</b></div><span class="stat-spark">✦</span></div>
+      </div>
+
+      <div class="section-title"><div><div class="overline">ПОПРОБУЙ СВОЮ УДАЧУ</div><h2>Популярные кейсы</h2></div><button class="text-link" type="button" data-go="cases">Все кейсы <span>→</span></button></div>
+      <div class="case-grid">
+        <article class="case-card case-free">
+          <div class="case-label label-free">✦ БЕСПЛАТНО</div><div class="case-art"><div class="art-glow"></div><img src="bear.png" alt="Мишка"></div>
+          <div class="case-info"><h3>За Ник</h3><p>Добавь бота в своё имя Telegram</p><div class="case-bottom"><span class="free-price">FREE</span><button class="btn-open" type="button" data-case="free">Открыть <b>→</b></button></div></div>
+        </article>
+        <article class="case-card case-ref">
+          <div class="case-label label-ref">♧ РЕФЕРАЛЬНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="gift.png" alt="Подарок"></div>
+          <div class="case-info"><h3>Для друзей</h3><p>Приглашай друзей и получай кейсы</p><div class="case-bottom"><span>1 друг</span><button class="btn-open" type="button" data-go="referrals">Получить <b>→</b></button></div></div>
+        </article>
+        <article class="case-card case-rocket">
+          <div class="case-label label-rocket">⚡ ТЕСТОВЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="rocket.png" alt="Ракета"></div>
+          <div class="case-info"><h3>Ракетный</h3><p>Поймай свой звёздный момент</p><div class="case-bottom"><span><img src="star.png" alt=""> 25</span><button class="btn-open" type="button" data-case="rocket">Открыть <b>→</b></button></div></div>
+        </article>
+        <article class="case-card case-gold">
+          <div class="case-label label-gold">♛ РЕДКИЙ</div><div class="case-art"><div class="art-glow"></div><img src="trophy.png" alt="Кубок"></div>
+          <div class="case-info"><h3>Золотой кубок</h3><p>Для тех, кто готов к большому дропу</p><div class="case-bottom"><span><img src="star.png" alt=""> 50</span><button class="btn-open" type="button" data-case="gold">Открыть <b>→</b></button></div></div>
+        </article>
+        <article class="case-card case-sweet">
+          <div class="case-label label-sweet">✦ НОВИНКА</div><div class="case-art"><div class="art-glow"></div><img src="cake.png" alt="Торт"></div>
+          <div class="case-info"><h3>Сладкий</h3><p>Торты и желейные зайки</p><div class="case-bottom"><span><img src="star.png" alt=""> 15</span><button class="btn-open" type="button" data-case="sweet">Открыть →</button></div></div>
+        </article>
+        <article class="case-card case-love">
+          <div class="case-label label-love">❤ РОМАНТИЧНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="locket.png" alt="Медальон"></div>
+          <div class="case-info"><h3>Валентин</h3><p>Сердца и кольца</p><div class="case-bottom"><span><img src="star.png" alt=""> 30</span><button class="btn-open" type="button" data-case="love">Открыть →</button></div></div>
+        </article>
+        <article class="case-card case-rich">
+          <div class="case-label label-rich">♛ VIP</div><div class="case-art"><div class="art-glow"></div><img src="ring.png" alt="Кольцо"></div>
+          <div class="case-info"><h3>Миллионер</h3><p>Только дорогие подарки</p><div class="case-bottom"><span><img src="star.png" alt=""> 100</span><button class="btn-open" type="button" data-case="rich">Открыть →</button></div></div>
+        </article>
+      </div>
+
+      <div class="section-title live-title"><div><div class="overline"><span class="pulse"></span> ПРЯМО СЕЙЧАС</div><h2>Последние дропы</h2></div><div class="expires">Исчезают через <b>60 сек.</b></div></div>
+      <div class="bottom-grid">
+        <div class="drop-feed" id="dropFeed"><div class="feed-empty">Пока нет дропов — будь первым!</div></div>
+        <aside class="top-drop-card">
+          <div class="top-drop-heading"><span>♛</span><div><b>ТОП-ДРОП 24Ч</b><small>Самый дорогой предмет</small></div></div>
+          <div class="top-drop-art"><div class="top-drop-halo"></div><img id="topDropImage" src="diamond.png" alt="Алмаз"></div>
+          <h3 id="topDropName">Ожидаем победителя</h3>
+          <div class="top-drop-value" id="topDropValue">— <img src="star.png" alt=""></div>
+          <div class="top-drop-player" id="topDropPlayer">Стань первым победителем!</div>
+          <div class="top-drop-foot" id="topDropTimer">Обновляется за последние 24 часа</div>
+        </aside>
+      </div>
+
+      <div class="section-title" style="margin-top:28px;"><div><div class="overline">МАКСИМАЛЬНЫЙ РИСК</div><h2>All in</h2></div><button class="text-link" type="button" data-go="cases">Все кейсы <span>→</span></button></div>
+      <div class="case-grid all-in-cases">
+        <article class="case-card case-allin">
+          <div class="case-label label-allin">🔥 ALL IN</div>
+          <div class="case-art"><div class="art-glow"></div><img src="pepe-or-bear.png" alt="Pepe or Bear"></div>
+          <div class="case-info">
+            <h3>Pepe or Bear</h3>
+            <p>Почти всегда падает мишка, шанс на Pepe стремится к нулю</p>
+            <div class="case-bottom"><span><img src="star.png" alt=""> 26</span><button class="btn-open" type="button" data-case="pepe_all_in">Открыть →</button></div>
+          </div>
+        </article>
+        <article class="case-card case-allin">
+          <div class="case-label label-allin">🔥 ALL IN</div>
+          <div class="case-art"><div class="art-glow"></div><img src="dog.png" alt="Resistance Dog"></div>
+          <div class="case-info">
+            <h3>Resistance Dog</h3>
+            <p>Почти всегда падает мишка, шанс на Dog стремится к нулю</p>
+            <div class="case-bottom"><span><img src="star.png" alt=""> 20</span><button class="btn-open" type="button" data-case="dog_all_in">Открыть →</button></div>
+          </div>
+        </article>
+        <article class="case-card case-allin">
+          <div class="case-label label-allin">🔥 ALL IN</div>
+          <div class="case-art"><div class="art-glow"></div><img src="cap.png" alt="Durov's Cap all in"></div>
+          <div class="case-info">
+            <h3>Durov's Cap all in</h3>
+            <p>Почти всегда падает мишка, шанс на Cap стремится к нулю</p>
+            <div class="case-bottom"><span><img src="star.png" alt=""> 20</span><button class="btn-open" type="button" data-case="cap_all_in">Открыть →</button></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="page" id="page-cases">
+      <div class="page-heading"><div><div class="overline">КОЛЛЕКЦИЯ ПОДАРКОВ</div><h1>Все кейсы</h1><p>Выбирай кейс и попробуй забрать редкий Telegram-подарок.</p></div><div class="heading-chip">✦ 11 КЕЙСОВ</div></div>
+
+      <div class="section-title case-drops-heading"><div><div class="overline">КЛАССИКА</div><h2>Обычные кейсы</h2></div><div class="drops-count">8 КЕЙСОВ</div></div>
+      <div class="case-grid all-cases">
+        <article class="case-card case-free"><div class="case-label label-free">✦ БЕСПЛАТНО</div><div class="case-art"><div class="art-glow"></div><img src="bear.png" alt="Мишка"></div><div class="case-info"><h3>За Ник</h3><p>Выполняй условие и забирай подарок</p><div class="case-bottom"><span class="free-price">FREE</span><button class="btn-open" type="button" data-case="free">Открыть →</button></div></div></article>
+        <article class="case-card case-ref"><div class="case-label label-ref">♧ РЕФЕРАЛЬНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="gift.png" alt="Подарок"></div><div class="case-info"><h3>Для друзей</h3><p>Кейс за приглашённого друга</p><div class="case-bottom"><span>1 друг</span><button class="btn-open" type="button" data-go="referrals">Открыть →</button></div></div></article>
+        <article class="case-card case-sweet"><div class="case-label label-sweet">✦ НОВИНКА</div><div class="case-art"><div class="art-glow"></div><img src="cake.png" alt="Торт"></div><div class="case-info"><h3>Сладкий</h3><p>Торты, зайки и сладкие звёзды</p><div class="case-bottom"><span><img src="star.png" alt=""> 15</span><button class="btn-open" type="button" data-case="sweet">Открыть →</button></div></div></article>
+        <article class="case-card case-rocket"><div class="case-label label-rocket">⚡ ТЕСТОВЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="rocket.png" alt="Ракета"></div><div class="case-info"><h3>Ракетный</h3><p>Подарки от 1 до 250 звёзд</p><div class="case-bottom"><span><img src="star.png" alt=""> 25</span><button class="btn-open" type="button" data-case="rocket">Открыть →</button></div></div></article>
+        <article class="case-card case-love"><div class="case-label label-love">❤ РОМАНТИЧНЫЙ</div><div class="case-art"><div class="art-glow"></div><img src="locket.png" alt="Медальон"></div><div class="case-info"><h3>Валентин</h3><p>Сердца, медальоны и кольца</p><div class="case-bottom"><span><img src="star.png" alt=""> 30</span><button class="btn-open" type="button" data-case="love">Открыть →</button></div></div></article>
+        <article class="case-card case-gold"><div class="case-label label-gold">♛ РЕДКИЙ</div><div class="case-art"><div class="art-glow"></div><img src="trophy.png" alt="Кубок"></div><div class="case-info"><h3>Золотой кубок</h3><p>Повышенные шансы на ценные дропы</p><div class="case-bottom"><span><img src="star.png" alt=""> 50</span><button class="btn-open" type="button" data-case="gold">Открыть →</button></div></div></article>
+        <article class="case-card case-rich"><div class="case-label label-rich">♛ VIP</div><div class="case-art"><div class="art-glow"></div><img src="ring.png" alt="Кольцо"></div><div class="case-info"><h3>Миллионер</h3><p>Только дорогие подарки</p><div class="case-bottom"><span><img src="star.png" alt=""> 100</span><button class="btn-open" type="button" data-case="rich">Открыть →</button></div></div></article>
+        <article class="case-card case-inferno"><div class="case-label label-inferno">🔥 ХАРДКОР</div><div class="case-art"><div class="art-glow"></div><img src="signet.png" alt="Перстень"></div><div class="case-info"><h3>Инферно</h3><p>Высокий риск и ценный дроп</p><div class="case-bottom"><span><img src="star.png" alt=""> 150</span><button class="btn-open" type="button" data-case="inferno">Открыть →</button></div></div></article>
+      </div>
+
+      <div class="note-box"><span>ⓘ</span><p>Сейчас кейсы работают в демонстрационном режиме. Для реальных оплат, баланса и сохранения инвентаря нужно подключить сервер.</p></div>
+
+      <div class="section-title case-drops-heading" style="margin-top:28px;"><div><div class="overline">МАКСИМАЛЬНЫЙ РИСК</div><h2>All in</h2></div><div class="drops-count">3 КЕЙСА</div></div>
+      <div class="case-grid all-in-cases">
+        <article class="case-card case-allin">
+          <div class="case-label label-allin">🔥 ALL IN</div>
+          <div class="case-art"><div class="art-glow"></div><img src="pepe-or-bear.png" alt="Pepe or Bear"></div>
+          <div class="case-info">
+            <h3>Pepe or Bear</h3>
+            <p>Почти всегда падает мишка, шанс на Pepe стремится к нулю</p>
+            <div class="case-bottom"><span><img src="star.png" alt=""> 26</span><button class="btn-open" type="button" data-case="pepe_all_in">Открыть →</button></div>
+          </div>
+        </article>
+        <article class="case-card case-allin">
+          <div class="case-label label-allin">🔥 ALL IN</div>
+          <div class="case-art"><div class="art-glow"></div><img src="dog.png" alt="Resistance Dog"></div>
+          <div class="case-info">
+            <h3>Resistance Dog</h3>
+            <p>Почти всегда падает мишка, шанс на Dog стремится к нулю</p>
+            <div class="case-bottom"><span><img src="star.png" alt=""> 20</span><button class="btn-open" type="button" data-case="dog_all_in">Открыть →</button></div>
+          </div>
+        </article>
+        <article class="case-card case-allin">
+          <div class="case-label label-allin">🔥 ALL IN</div>
+          <div class="case-art"><div class="art-glow"></div><img src="cap.png" alt="Durov's Cap all in"></div>
+          <div class="case-info">
+            <h3>Durov's Cap all in</h3>
+            <p>Почти всегда падает мишка, шанс на Cap стремится к нулю</p>
+            <div class="case-bottom"><span><img src="star.png" alt=""> 20</span><button class="btn-open" type="button" data-case="cap_all_in">Открыть →</button></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="page" id="page-case-detail">
+      <div class="case-detail-back"><button class="text-link" type="button" id="caseBack">← Назад к кейсам</button><span class="heading-chip" id="detailCaseTag">CASE DROP</span></div>
+      <div class="case-detail-hero" id="caseDetailHero">
+        <div class="case-detail-copy"><div class="overline" id="detailCaseOverline">GIFT FARM CASE</div><h1 id="detailCaseName">Название кейса</h1><p id="detailCaseDescription">Выбери свой шанс на редкий подарок.</p><div class="case-detail-price" id="detailCasePrice">FREE</div><button class="btn-gold case-detail-open" type="button" id="startCaseBtn">ОТКРЫТЬ КЕЙС <span>→</span></button></div>
+        <div class="case-detail-art"><div class="case-detail-halo"></div><img id="detailCaseImage" src="bear.png" alt="Подарок кейса"></div>
+      </div>
+      <div class="section-title case-drops-heading"><div><div class="overline">СОДЕРЖИМОЕ КЕЙСА</div><h2>Возможные дропы</h2></div><div class="drops-count" id="detailDropsCount">2 ПРЕДМЕТА</div></div>
+      <div class="case-drop-grid" id="caseDropGrid"></div>
+      <div class="case-detail-note"><span>✦</span> Шансы указаны для демонстрационной версии. Каждый предмет имеет собственную вероятность выпадения.</div>
+    </section>
+
+    <section class="page" id="page-upgrade">
+      <div class="page-heading"><div><div class="overline">МИНИ-ИГРЫ GIFT FARM</div><h1>Игры</h1><p>Выбирай режим: классический апгрейд предметов или полёт ракетки.</p></div><div class="heading-chip">🎮 GAMES</div></div>
+
+      <div class="games-switcher">
+        <button class="game-tab-btn active" type="button" data-game-tab="upgrade-mode">↗ Апгрейд</button>
+        <button class="game-tab-btn" type="button" data-game-tab="rocket-mode">🚀 Ракета</button>
+      </div>
+
+      <div class="game-subview active" id="game-upgrade-mode">
+        <div class="upgrade-machine">
+          <div class="machine-top"><span>▣ МОЙ ПРЕДМЕТ</span><span class="machine-center-label">GIFT FARM <b>UPGRADE</b></span><span>✦ ЖЕЛАЕМАЯ ЦЕЛЬ</span></div>
+          <div class="machine-stage">
+            <div class="machine-slot" id="sourceSlot"><div class="slot-placeholder"><span>＋</span><b>Выбери предмет</b><small>Из своего инвентаря</small></div></div>
+            <div class="machine-meter"><div class="meter-orbit"><div class="meter-inner"><b id="chanceText">0<small>%</small></b><span>ШАНС УСПЕХА</span></div></div><div class="meter-arrow">▼</div></div>
+            <div class="machine-slot target-slot" id="targetSlot"><div class="slot-placeholder"><span>✧</span><b>Выбери цель</b><small>Которую хочешь получить</small></div></div>
+          </div>
+          <div class="machine-actions"><button class="btn-upgrade" type="button" id="upgradeBtn" disabled>↗  УЛУЧШИТЬ</button><div class="chance-presets"><button type="button" data-chance="2">×2</button><button type="button" data-chance="4">×4</button><button type="button" data-chance="8">×8</button><button type="button" data-chance="35">35%</button><button type="button" data-chance="55">55%</button><button type="button" data-chance="75">75%</button></div></div>
+        </div>
+        <div class="upgrade-pickers"><div class="picker-panel"><div class="picker-heading"><b>Мои предметы</b><small>Выбери, что поставить</small></div><div class="picker-grid" id="sourcePicker"></div></div><div class="picker-panel"><div class="picker-heading"><b>Выбери цель</b><small>Предмет для апгрейда</small></div><div class="picker-grid" id="targetPicker"></div></div></div>
+      </div>
+
+      <div class="game-subview" id="game-rocket-mode">
+        <div class="rocket-panel">
+          <div class="rocket-top-bar">
+            <div class="rocket-brand-title"><span>🚀</span><span>Ракета</span></div>
+            <div class="rocket-history" id="rocketHistory">
+              <span class="rocket-chip crash">1.00x</span>
+              <span class="rocket-chip crash">1.00x</span>
+              <span class="rocket-chip mid">5.63x</span>
+              <span class="rocket-chip win">1.75x</span>
+              <span class="rocket-chip mid">2.60x</span>
+              <span class="rocket-chip crash">1.06x</span>
+            </div>
+          </div>
+
+          <div class="rocket-stage" id="rocketStage">
+            <div class="rocket-stars"></div>
+
+            <div class="rocket-hud-badge">
+              <b id="rocketMultText">1.00x</b>
+              <span id="rocketPhaseBadge">Ожидание ставок</span>
+            </div>
+
+            <div class="rocket-timer-pill" id="rocketTimerPill">Ставки: 10.0s</div>
+
+            <div class="rocket-vehicle-wrap" id="rocketVehicleWrap">
+              <img class="rocket-photo-img" id="rocketPhotoImg" src="rocket.png" alt="Ракета">
+
+              <!-- Взрыв в стиле фото 2 -->
+              <div class="rocket-explosion" id="rocketExplosion" aria-hidden="true">
+                <svg viewBox="0 0 140 140">
+                  <polygon
+                    points="70,6 84,42 126,28 102,62 134,84 96,92 108,132 74,106 46,134 52,94 10,98 42,70 16,40 56,48"
+                    fill="#09070d" stroke="#09070d" stroke-width="5" stroke-linejoin="round"/>
+                  <polygon
+                    points="70,16 81,46 115,35 95,63 121,81 90,87 99,120 72,98 50,120 55,88 22,91 48,69 27,45 59,52"
+                    fill="#dc2626"/>
+                  <polygon
+                    points="70,30 78,52 101,45 87,65 105,77 83,81 89,103 71,88 56,103 60,82 37,84 55,69 41,52 63,57"
+                    fill="#facc15"/>
+                  <polygon
+                    points="70,48 75,61 88,57 80,68 90,75 77,77 80,89 71,81 62,89 65,78 52,79 62,70 54,60 66,63"
+                    fill="#ffffff"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="rocket-bottom-caption" id="rocketStatusText">
+            После взрыва идёт 10-секундный таймер ставок. Во время полёта ставку нельзя поставить или отменить — только забрать.
+          </div>
+
+          <div class="autobet-card">
+            <label class="autobet-label" for="rocketAutoCashout">АВТОЗАБОР НА МНОЖИТЕЛЕ (НЕОБЯЗАТЕЛЬНО)</label>
+            <input class="autobet-input" id="rocketAutoCashout" type="number" step="0.1" min="1.05" placeholder="Например: 2.5">
+            <div class="autobet-presets">
+              <button type="button" class="autobet-preset-btn" data-auto="1.5">x1.5</button>
+              <button type="button" class="autobet-preset-btn" data-auto="2">x2</button>
+              <button type="button" class="autobet-preset-btn" data-auto="3">x3</button>
+              <button type="button" class="autobet-preset-btn" data-auto="5">x5</button>
+              <button type="button" class="autobet-preset-btn" data-auto="10">x10</button>
+            </div>
+          </div>
+
+          <div class="rocket-controls">
+            <div class="rocket-bet-box" id="rocketSelectedBox">
+              <img id="rocketBetImg" src="bear.png" alt="Ставка">
+              <div>
+                <b id="rocketBetName" style="display:block;font-size:14px;">Выбери предмет</b>
+                <small id="rocketBetVal" style="opacity:0.75;font-size:12px;">Ставка: 0 ★</small>
+              </div>
+            </div>
+            <button class="btn-rocket-go" type="button" id="rocketActionBtn">ПОСТАВИТЬ СТАВКУ</button>
+          </div>
+        </div>
+
+        <div class="picker-panel">
+          <div class="picker-heading">
+            <b>Выбери подарок для ставки</b>
+            <small>Ставить и отменять можно только во время 10-секундного таймера до взлёта</small>
+          </div>
+          <div class="picker-grid" id="rocketSourcePicker"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-inventory">
+      <div class="page-heading"><div><div class="overline">ТВОЯ КОЛЛЕКЦИЯ</div><h1>Инвентарь</h1><p>Все подарки, которые ты выиграл в Gift Farm.</p></div><div class="heading-chip">▤ <span id="inventoryCount">0</span> ПРЕДМЕТОВ</div></div>
+      <div class="inventory-toolbar"><span>МОИ ПРЕДМЕТЫ</span><span>Сортировка: <b>Сначала новые</b></span></div>
+      <div class="inventory-wall" id="inventoryWall"><div class="inventory-empty"><div>▤</div><b>Здесь пока пусто</b><small>Открой свой первый кейс, чтобы получить подарок.</small><button class="btn-gold" type="button" data-go="cases">Перейти к кейсам →</button></div></div>
+    </section>
+
+    <section class="page" id="page-referrals">
+      <div class="page-heading"><div><div class="overline">ПРИГЛАШАЙ И ПОЛУЧАЙ</div><h1>Реферальная программа</h1><p>Зови друзей в Gift Farm и получай бонусные кейсы.</p></div><div class="heading-chip">♧ INVITE</div></div>
+      <div class="referral-banner"><div class="referral-copy"><div class="overline">ТВОЯ ССЫЛКА ПРИГЛАШЕНИЯ</div><h2>ДЕЛИСЬ УДАЧЕЙ<br><em>С ДРУЗЬЯМИ</em></h2><p>Друг переходит по твоей ссылке и открывает любой кейс —<br>ты получаешь реферальный кейс.</p><div class="ref-link-row"><input id="refLink" readonly value="Открой приложение в Telegram"><button class="btn-gold" type="button" id="copyRef">Копировать ↗</button></div></div><div class="referral-art"><div class="ref-orbit"></div><img src="gift.png" alt="Подарок"></div></div>
+      <div class="quick-stats referral-stats"><div class="quick-stat"><div class="stat-icon purple-icon">♧</div><div><small>Приглашено друзей</small><b id="refCount">0</b></div></div><div class="quick-stat"><div class="stat-icon gold-icon">▣</div><div><small>Доступно кейсов</small><b id="refCases">0</b></div></div></div>
+      <div class="note-box"><span>ⓘ</span><p>В демо-версии реферальная ссылка формируется на стороне браузера. Подтверждение приглашений и начисление кейсов нужно выполнять на сервере.</p></div>
+    </section>
+
+    <section class="page" id="page-profile">
+      <div class="page-heading"><div><div class="overline">ТВОЙ АККАУНТ</div><h1>Профиль игрока</h1><p>Твоя статистика и достижения в Gift Farm.</p></div></div>
+      <div class="profile-banner"><div class="profile-main"><div class="profile-avatar-wrap"><img id="profileAvatar" src="bear.png" alt=""><span class="profile-online"></span></div><div><div class="overline">GIFT FARM PLAYER</div><h2 id="profileName">Игрок</h2><p id="profileUsername">@telegram_user</p></div></div><div class="profile-badge">✦ НОВИЧОК</div></div>
+      <div class="quick-stats profile-stats"><div class="quick-stat"><div class="stat-icon gold-icon">▣</div><div><small>Открыто кейсов</small><b id="profileCases">0</b></div></div><div class="quick-stat"><div class="stat-icon purple-icon">⚡</div><div><small>Апгрейдов</small><b id="profileUpgrades">0</b></div></div><div class="quick-stat"><div class="stat-icon blue-icon">⇧</div><div><small>Выводов</small><b id="profileWithdrawals">0</b></div></div><div class="quick-stat"><div class="stat-icon green-icon">▤</div><div><small>Предметов</small><b id="profileItems">0</b></div></div></div>
+      <div class="history-panel"><div class="section-title"><div><div class="overline">ИСТОРИЯ</div><h2>Последние действия</h2></div></div><div id="activityList" class="activity-list"><div class="feed-empty">Активности пока нет.</div></div></div>
+    </section>
+
+    <section class="page" id="page-admin">
+      <div class="page-heading"><div><div class="overline">OWNER CONTROL</div><h1>Админ-панель</h1><p>Управление промокодами и настройками проекта.</p></div><div class="admin-label">● ADMIN ACCESS</div></div>
+      <div class="admin-layout"><div class="admin-panel"><div class="panel-title"><span>✦</span><div><b>Создать промокод</b><small>Для контент-мейкеров и партнёров</small></div></div><label>Название промокода</label><input id="promoCode" placeholder="Например GHOST"><label>Бонус в звёздах</label><input id="promoAmount" type="number" min="1" placeholder="549"><label>Количество активаций</label><input id="promoUses" type="number" min="1" placeholder="100"><button class="btn-gold wide" type="button" id="createPromo">＋ Создать промокод</button><p class="form-message" id="promoMessage"></p></div><div class="admin-panel"><div class="panel-title"><span>▤</span><div><b>Активные промокоды</b><small>Созданные предложения</small></div></div><div id="promoList" class="promo-list"><div class="feed-empty">Промокодов пока нет.</div></div></div></div>
+      <div class="admin-panel admin-stats"><div class="panel-title"><span>⌁</span><div><b>Статистика демо-сессии</b><small>Данные текущего браузера</small></div></div><div class="admin-metrics"><div><small>Открытий кейсов</small><b id="adminCases">0</b></div><div><small>Успешных апгрейдов</small><b id="adminUpgrades">0</b></div><div><small>Дропов в ленте</small><b id="adminDrops">0</b></div></div></div>
+    </section>
+
+    <footer><span>© 2026 GIFT FARM</span><span>Открывай. Улучшай. Забирай.</span><span class="footer-status"><i></i> ONLINE</span></footer>
+  </main>
+</div>
+
+<div class="modal-layer" id="modal">
+  <div class="modal-card"><button class="modal-close" type="button" id="modalClose" aria-label="Закрыть">×</button><div id="modalBody"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="config.js?v=5"></script>
+<script src="app.js?v=5"></script>
+<script>
+(function () {
+  const customCases = {
+    pepe_all_in: {
+      name: "Pepe or Bear",
+      description: "Pepe или Bear — рискованный кейс ALL IN.",
+      tag: "ALL IN",
+      price: 26,
+      image: "pepe-or-bear.png",
+      drops: [
+        { name: "Мишка", image: "bear.png", chance: "99.99%", rarity: "common", value: 5 },
+        { name: "Pepe", image: "pepe.png", chance: "0.01%", rarity: "mythic", value: 5000 }
+      ]
+    },
+    dog_all_in: {
+      name: "Resistance Dog",
+      description: "Почти всегда падает мишка. Шанс выбить Resistance Dog нереально мал и почти равен нулю.",
+      tag: "ALL IN",
+      price: 20,
+      image: "dog.png",
+      drops: [
+        { name: "Мишка", image: "bear.png", chance: "99.99%", rarity: "common", value: 5 },
+        { name: "Resistance Dog", image: "dog.png", chance: "0.01%", rarity: "mythic", value: 4500 }
+      ]
+    },
+    cap_all_in: {
+      name: "Durov's Cap all in",
+      description: "Почти всегда падает мишка. Шанс выбить Durov's Cap нереально мал и почти равен нулю.",
+      tag: "ALL IN",
+      price: 20,
+      image: "cap.png",
+      drops: [
+        { name: "Мишка", image: "bear.png", chance: "99.99%", rarity: "common", value: 5 },
+        { name: "Durov's Cap", image: "cap.png", chance: "0.01%", rarity: "mythic", value: 6000 }
+      ]
+    },
+    free: {
+      name: "За Ник",
+      description: "Добавь бота в своё имя Telegram и открывай бесплатно.",
+      tag: "FREE CASE",
+      price: 0,
+      image: "bear.png",
+      drops: [
+        { name: "Мишка", image: "bear.png", chance: "85%", rarity: "common", value: 5 },
+        { name: "Торт", image: "cake.png", chance: "14%", rarity: "rare", value: 15 },
+        { name: "Ракета", image: "rocket.png", chance: "1%", rarity: "epic", value: 25 }
+      ]
+    },
+    sweet: {
+      name: "Сладкий",
+      description: "Торты, зайки и сладкие звёзды.",
+      tag: "SWEET",
+      price: 15,
+      image: "cake.png",
+      drops: [
+        { name: "Мишка", image: "bear.png", chance: "60%", rarity: "common", value: 5 },
+        { name: "Торт", image: "cake.png", chance: "30%", rarity: "rare", value: 15 },
+        { name: "Медальон", image: "locket.png", chance: "10%", rarity: "epic", value: 30 }
+      ]
+    },
+    rocket: {
+      name: "Ракетный",
+      description: "Поймай свой звёздный момент.",
+      tag: "TEST",
+      price: 25,
+      image: "rocket.png",
+      drops: [
+        { name: "Мишка", image: "bear.png", chance: "55%", rarity: "common", value: 5 },
+        { name: "Ракета", image: "rocket.png", chance: "35%", rarity: "rare", value: 25 },
+        { name: "Кубок", image: "trophy.png", chance: "10%", rarity: "epic", value: 50 }
+      ]
+    },
+    love: {
+      name: "Валентин",
+      description: "Сердца, медальоны и кольца.",
+      tag: "ROMANTIC",
+      price: 30,
+      image: "locket.png",
+      drops: [
+        { name: "Торт", image: "cake.png", chance: "50%", rarity: "common", value: 15 },
+        { name: "Медальон", image: "locket.png", chance: "38%", rarity: "rare", value: 30 },
+        { name: "Кольцо", image: "ring.png", chance: "12%", rarity: "legendary", value: 100 }
+      ]
+    },
+    gold: {
+      name: "Золотой кубок",
+      description: "Для тех, кто готов к большому дропу.",
+      tag: "RARE",
+      price: 50,
+      image: "trophy.png",
+      drops: [
+        { name: "Ракета", image: "rocket.png", chance: "50%", rarity: "common", value: 25 },
+        { name: "Кубок", image: "trophy.png", chance: "38%", rarity: "rare", value: 50 },
+        { name: "Кольцо", image: "ring.png", chance: "12%", rarity: "legendary", value: 100 }
+      ]
+    },
+    rich: {
+      name: "Миллионер",
+      description: "Только дорогие подарки.",
+      tag: "VIP",
+      price: 100,
+      image: "ring.png",
+      drops: [
+        { name: "Кубок", image: "trophy.png", chance: "55%", rarity: "rare", value: 50 },
+        { name: "Кольцо", image: "ring.png", chance: "35%", rarity: "epic", value: 100 },
+        { name: "Перстень", image: "signet.png", chance: "10%", rarity: "legendary", value: 150 }
+      ]
+    },
+    inferno: {
+      name: "Инферно",
+      description: "Высокий риск и ценный дроп.",
+      tag: "HARDCORE",
+      price: 150,
+      image: "signet.png",
+      drops: [
+        { name: "Кольцо", image: "ring.png", chance: "60%", rarity: "epic", value: 100 },
+        { name: "Перстень", image: "signet.png", chance: "32%", rarity: "legendary", value: 150 },
+        { name: "Алмаз", image: "diamond.png", chance: "8%", rarity: "mythic", value: 500 }
+      ]
+    }
+  };
+
+  let currentCaseKey = null;
+  let isRenderingDrops = false;
+
+  function syncCatalog() {
+    window.caseCatalog = Object.assign({}, customCases, window.caseCatalog || {});
+    Object.keys(customCases).forEach((key) => {
+      window.caseCatalog[key] = Object.assign({}, customCases[key], window.caseCatalog[key] || {});
+      if (!Array.isArray(window.caseCatalog[key].drops) || !window.caseCatalog[key].drops.length) {
+        window.caseCatalog[key].drops = customCases[key].drops;
+      }
+    });
+  }
+
+  function renderDropsForCase(caseKey) {
+    if (!caseKey || isRenderingDrops) return;
+    syncCatalog();
+
+    const grid = document.getElementById("caseDropGrid");
+    const countEl = document.getElementById("detailDropsCount");
+    if (!grid) return;
+
+    const info = window.caseCatalog[caseKey] || customCases[caseKey];
+    const drops = (info && Array.isArray(info.drops)) ? info.drops : [];
+
+    isRenderingDrops = true;
+    try {
+      if (!drops.length) {
+        grid.innerHTML = '<div class="feed-empty">Предметы не найдены.</div>';
+        if (countEl) countEl.textContent = "0 ПРЕДМЕТОВ";
+        return;
+      }
+
+      if (countEl) {
+        countEl.textContent = drops.length + (drops.length === 1 ? " ПРЕДМЕТ" : (drops.length < 5 ? " ПРЕДМЕТА" : " ПРЕДМЕТОВ"));
+      }
+
+      grid.innerHTML = drops.map((item) => {
+        const rarity = item.rarity || "common";
+        const chanceText = item.chance || "—";
+        const valueText = typeof item.value === "number" ? (item.value + " ★") : "";
+        return `
+          <article class="case-drop-card rarity-${rarity}" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px;border-radius:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
+            <div class="drop-chance" style="align-self:flex-end;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.08);">${chanceText}</div>
+            <div class="drop-art" style="margin:10px 0;"><img src="${item.image}" alt="${item.name}" style="width:68px;height:68px;object-fit:contain;"></div>
+            <div class="drop-meta" style="text-align:center;">
+              <b style="display:block;font-size:13px;">${item.name}</b>
+              ${valueText ? `<small style="opacity:0.75;font-size:12px;">${valueText}</small>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+    } finally {
+      setTimeout(() => { isRenderingDrops = false; }, 20);
+    }
+  }
+
+  // ===== ИГРА «РАКЕТА» (10с таймер ставок -> полёт -> взрыв) =====
+  const rocketState = {
+    phase: "betting", // "betting" | "flying" | "exploded"
+    betCountdown: 10.0,
+    timerId: null,
+    flightId: null,
+    currentMult: 1.00,
+    crashAt: 1.00,
+    selectedItem: null,
+    activeBetItem: null,
+    cashedOut: false,
+    roundsSinceDrain: 0,
+    nextDrainTarget: Math.floor(Math.random() * 4) + 1,
+    penaltyRoundsLeft: 0
+  };
+
+  function getInventoryItems() {
+    const possibleKeys = ["giftfarm_state", "gift_farm_state", "gf_state", "inventory", "giftfarm_inventory"];
+    for (const k of possibleKeys) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+        if (parsed && Array.isArray(parsed.inventory) && parsed.inventory.length) return parsed.inventory;
+      } catch (e) {}
+    }
+
+    const domCards = Array.from(document.querySelectorAll("#sourcePicker > *"));
+    if (domCards.length && !document.querySelector("#sourcePicker .feed-empty")) {
+      return domCards.map((el, idx) => {
+        const img = el.querySelector("img")?.getAttribute("src") || "bear.png";
+        const name = el.querySelector("b")?.textContent?.trim() || "Подарок #" + (idx + 1);
+        const valText = el.querySelector("small, span")?.textContent || "10";
+        const num = parseInt(valText.replace(/\D+/g, ""), 10) || 10;
+        return { id: "dom_" + idx, name, image: img, value: num };
+      });
+    }
+
+    return [
+      { id: "demo_bear_1", name: "Мишка", image: "bear.png", value: 15, demo: true },
+      { id: "demo_bear_2", name: "Мишка", image: "bear.png", value: 15, demo: true },
+      { id: "demo_cake_1", name: "Торт", image: "cake.png", value: 25, demo: true }
+    ];
+  }
+
+  function removeItemFromStorage(item) {
+    if (!item || item.demo) return;
+    const possibleKeys = ["giftfarm_state", "gift_farm_state", "gf_state", "inventory", "giftfarm_inventory"];
+    for (const k of possibleKeys) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          const idx = parsed.findIndex((x) => (x.id && x.id === item.id) || (x.name === item.name && x.image === item.image));
+          if (idx !== -1) {
+            parsed.splice(idx, 1);
+            localStorage.setItem(k, JSON.stringify(parsed));
+            return;
+          }
+        } else if (parsed && Array.isArray(parsed.inventory)) {
+          const idx = parsed.inventory.findIndex((x) => (x.id && x.id === item.id) || (x.name === item.name && x.image === item.image));
+          if (idx !== -1) {
+            parsed.inventory.splice(idx, 1);
+            localStorage.setItem(k, JSON.stringify(parsed));
+            return;
+          }
+        }
+      } catch (e) {}
+    }
+  }
+
+  function returnItemToStorage(item) {
+    if (!item || item.demo) return;
+    const possibleKeys = ["giftfarm_state", "gift_farm_state", "gf_state", "inventory", "giftfarm_inventory"];
+    for (const k of possibleKeys) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          parsed.push(item);
+          localStorage.setItem(k, JSON.stringify(parsed));
+          return;
+        } else if (parsed && Array.isArray(parsed.inventory)) {
+          parsed.inventory.push(item);
+          localStorage.setItem(k, JSON.stringify(parsed));
+          return;
+        }
+      } catch (e) {}
+    }
+  }
+
+  function addStarsToBalance(amount) {
+    const balEl = document.getElementById("balance");
+    const current = parseInt((balEl?.textContent || "0").replace(/\D+/g, ""), 10) || 0;
+    const next = current + amount;
+    if (balEl) balEl.textContent = String(next);
+
+    const possibleKeys = ["giftfarm_state", "gift_farm_state", "gf_state"];
+    for (const k of possibleKeys) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.balance === "number") {
+          parsed.balance += amount;
+          localStorage.setItem(k, JSON.stringify(parsed));
+        }
+      } catch (e) {}
+    }
+  }
+
+  function getAutoCashoutTarget() {
+    const raw = document.getElementById("rocketAutoCashout")?.value;
+    const num = parseFloat(raw);
+    return (!isNaN(num) && num >= 1.01) ? num : null;
+  }
+
+  function renderRocketPicker() {
+    const picker = document.getElementById("rocketSourcePicker");
+    if (!picker) return;
+    const items = getInventoryItems();
+
+    if (!rocketState.selectedItem && items.length) {
+      rocketState.selectedItem = items[0];
+    }
+
+    picker.innerHTML = items.map((item, idx) => {
+      const selected = rocketState.selectedItem && rocketState.selectedItem.id === item.id;
+      return `
+        <button type="button" data-rocket-idx="${idx}" style="display:flex;flex-direction:column;align-items:center;padding:10px;border-radius:14px;background:${selected ? "rgba(245,185,66,0.18)" : "rgba(255,255,255,0.04)"};border:1px solid ${selected ? "#f5b942" : "rgba(255,255,255,0.08)"};color:#fff;cursor:pointer;">
+          <img src="${item.image}" alt="${item.name}" style="width:48px;height:48px;object-fit:contain;margin-bottom:6px;">
+          <b style="font-size:12px;">${item.name}</b>
+          <small style="opacity:0.75;font-size:11px;">${item.value} ★</small>
+        </button>
+      `;
+    }).join("");
+
+    updateRocketControlsUI();
+  }
+
+  function updateRocketControlsUI() {
+    const img = document.getElementById("rocketBetImg");
+    const name = document.getElementById("rocketBetName");
+    const val = document.getElementById("rocketBetVal");
+    const btn = document.getElementById("rocketActionBtn");
+    const displayItem = rocketState.activeBetItem || rocketState.selectedItem;
+
+    if (displayItem) {
+      if (img) img.src = displayItem.image;
+      if (name) name.textContent = displayItem.name + (rocketState.activeBetItem ? " (ставка)" : "");
+      if (val) val.textContent = `Ставка: ${displayItem.value} ★`;
+    }
+
+    if (!btn) return;
+    btn.classList.remove("cancel", "cashout");
+
+    if (rocketState.phase === "betting") {
+      if (rocketState.activeBetItem) {
+        btn.disabled = false;
+        btn.classList.add("cancel");
+        btn.textContent = "ОТМЕНИТЬ СТАВКУ";
+      } else {
+        btn.disabled = !rocketState.selectedItem;
+        btn.textContent = "ПОСТАВИТЬ СТАВКУ";
+      }
+    } else if (rocketState.phase === "flying") {
+      if (rocketState.activeBetItem && !rocketState.cashedOut) {
+        const currentWin = Math.max(1, Math.round(rocketState.activeBetItem.value * rocketState.currentMult));
+        btn.disabled = false;
+        btn.classList.add("cashout");
+        btn.textContent = `ЗАБРАТЬ (${currentWin} ★)`;
+      } else {
+        btn.disabled = true;
+        btn.textContent = rocketState.cashedOut ? "ЗАБРАНО" : "РАКЕТА В ПОЛЁТЕ";
+      }
+    } else {
+      btn.disabled = true;
+      btn.textContent = "ЖДИ ТАЙМЕР 10С";
+    }
+  }
+
+  function computeCrashPoint() {
+    if (rocketState.penaltyRoundsLeft > 0) {
+      rocketState.penaltyRoundsLeft--;
+      if (Math.random() < 0.80) {
+        return 1.00;
+      }
+    }
+
+    rocketState.roundsSinceDrain++;
+    if (rocketState.roundsSinceDrain >= rocketState.nextDrainTarget) {
+      rocketState.roundsSinceDrain = 0;
+      rocketState.nextDrainTarget = Math.floor(Math.random() * 4) + 1;
+      return Number((1.00 + Math.random() * 0.25).toFixed(2));
+    }
+
+    const roll = Math.random();
+    if (roll < 0.04) {
+      return Number((40 + Math.random() * 60).toFixed(2));
+    }
+    if (roll < 0.14) {
+      return Number((10 + Math.random() * 30).toFixed(2));
+    }
+    if (roll < 0.30) {
+      return Number((5 + Math.random() * 5).toFixed(2));
+    }
+    return Number((1.15 + Math.random() * 2.65).toFixed(2));
+  }
+
+  function pushRocketHistory(mult) {
+    const box = document.getElementById("rocketHistory");
+    if (!box) return;
+    const chip = document.createElement("span");
+    let cls = "win";
+    if (mult <= 1.25) cls = "crash";
+    else if (mult >= 5.0) cls = "mid";
+    chip.className = "rocket-chip " + cls;
+    chip.textContent = mult.toFixed(2) + "x";
+    box.prepend(chip);
+    while (box.children.length > 8) {
+      box.removeChild(box.lastChild);
+    }
+  }
+
+  function spawnTrailDot() {
+    const stage = document.getElementById("rocketStage");
+    const wrap = document.getElementById("rocketVehicleWrap");
+    if (!stage || !wrap) return;
+    const dot = document.createElement("span");
+    dot.className = "rocket-trail-dot";
+    const leftPx = wrap.offsetLeft + 18;
+    const topPx = wrap.offsetTop + 76;
+    dot.style.left = leftPx + "px";
+    dot.style.top = topPx + "px";
+    stage.appendChild(dot);
+    setTimeout(() => dot.remove(), 650);
+  }
+
+  function startBettingTimer() {
+    clearInterval(rocketState.timerId);
+    clearInterval(rocketState.flightId);
+    rocketState.phase = "betting";
+    rocketState.betCountdown = 10.0;
+    rocketState.currentMult = 1.00;
+    rocketState.cashedOut = false;
+
+    const rocketImg = document.getElementById("rocketPhotoImg");
+    const boom = document.getElementById("rocketExplosion");
+    const wrap = document.getElementById("rocketVehicleWrap");
+    const multEl = document.getElementById("rocketMultText");
+    const phaseBadge = document.getElementById("rocketPhaseBadge");
+    const timerPill = document.getElementById("rocketTimerPill");
+    const statusEl = document.getElementById("rocketStatusText");
+
+    if (boom) boom.classList.remove("active");
+    if (rocketImg) rocketImg.style.opacity = "1";
+    if (wrap) wrap.style.transform = "translate(0px, 0px)";
+    if (multEl) {
+      multEl.textContent = "1.00x";
+      multEl.className = "";
+    }
+    if (phaseBadge) phaseBadge.textContent = "Приём ставок";
+    if (timerPill) timerPill.textContent = "Ставки: 10.0s";
+    if (statusEl) {
+      statusEl.textContent = "Идёт таймер ставок (10 сек). Выбери подарок и нажми «Поставить ставку».";
+    }
+
+    updateRocketControlsUI();
+
+    rocketState.timerId = setInterval(() => {
+      rocketState.betCountdown = Number((rocketState.betCountdown - 0.1).toFixed(1));
+      if (rocketState.betCountdown <= 0) {
+        clearInterval(rocketState.timerId);
+        if (timerPill) timerPill.textContent = "Полёт";
+        startRocketFlight();
+        return;
+      }
+      if (timerPill) {
+        timerPill.textContent = `Ставки: ${rocketState.betCountdown.toFixed(1)}s`;
+      }
+    }, 100);
+  }
+
+  function cashoutRocketBet(isAuto) {
+    if (rocketState.phase !== "flying" || !rocketState.activeBetItem || rocketState.cashedOut) return;
+    rocketState.cashedOut = true;
+    const winStars = Math.max(1, Math.round(rocketState.activeBetItem.value * rocketState.currentMult));
+    addStarsToBalance(winStars);
+
+    const multEl = document.getElementById("rocketMultText");
+    const statusEl = document.getElementById("rocketStatusText");
+    if (multEl) multEl.className = "cashed";
+    if (statusEl) {
+      statusEl.textContent = `${isAuto ? "⚡ Автозабор" : "✅ Забрал"} на ${rocketState.currentMult.toFixed(2)}x! Начислено +${winStars} ★`;
+    }
+    updateRocketControlsUI();
+  }
+
+  function explodeRocket() {
+    clearInterval(rocketState.flightId);
+    rocketState.phase = "exploded";
+
+    const rocketImg = document.getElementById("rocketPhotoImg");
+    const boom = document.getElementById("rocketExplosion");
+    const multEl = document.getElementById("rocketMultText");
+    const phaseBadge = document.getElementById("rocketPhaseBadge");
+    const timerPill = document.getElementById("rocketTimerPill");
+    const statusEl = document.getElementById("rocketStatusText");
+
+    if (rocketImg) rocketImg.style.opacity = "0";
+    if (boom) boom.classList.add("active");
+
+    if (multEl) {
+      multEl.textContent = rocketState.crashAt.toFixed(2) + "x";
+      multEl.className = "crashed";
+    }
+    if (phaseBadge) phaseBadge.textContent = "Взрыв";
+    if (timerPill) timerPill.textContent = "Рестарт 10.0s";
+
+    if (rocketState.crashAt >= 5.0 || rocketState.currentMult >= 5.0) {
+      rocketState.penaltyRoundsLeft = 5;
+    }
+
+    pushRocketHistory(rocketState.crashAt);
+
+    if (rocketState.activeBetItem && !rocketState.cashedOut) {
+      if (statusEl) {
+        statusEl.textContent = `💥 Взрыв на ${rocketState.crashAt.toFixed(2)}x! Ставка сгорела. Новый таймер 10 сек...`;
+      }
+    } else if (!rocketState.cashedOut && statusEl) {
+      statusEl.textContent = `💥 Ракета взорвалась на ${rocketState.crashAt.toFixed(2)}x. Ожидаем новый таймер ставок...`;
+    }
+
+    rocketState.activeBetItem = null;
+    updateRocketControlsUI();
+
+    setTimeout(() => {
+      startBettingTimer();
+    }, 1500);
+  }
+
+  function startRocketFlight() {
+    rocketState.phase = "flying";
+    rocketState.currentMult = 1.00;
+    rocketState.crashAt = computeCrashPoint();
+
+    const multEl = document.getElementById("rocketMultText");
+    const phaseBadge = document.getElementById("rocketPhaseBadge");
+    const statusEl = document.getElementById("rocketStatusText");
+
+    if (multEl) {
+      multEl.textContent = "1.00x";
+      multEl.className = "";
+    }
+    if (phaseBadge) phaseBadge.textContent = "В полёте";
+    if (statusEl) {
+      statusEl.textContent = rocketState.activeBetItem
+        ? "Ракета летит! Ставку нельзя отменить — только нажать «Забрать» до взрыва."
+        : "Ракета в полёте. Новые ставки откроются после взрыва на 10-секундном таймере.";
+    }
+
+    updateRocketControlsUI();
+
+    if (rocketState.crashAt <= 1.00) {
+      setTimeout(() => explodeRocket(), 180);
+      return;
+    }
+
+    let tickCount = 0;
+    rocketState.flightId = setInterval(() => {
+      tickCount++;
+      const step = rocketState.currentMult < 2 ? 0.02 : (rocketState.currentMult < 10 ? 0.07 : 0.25);
+      rocketState.currentMult = Number((rocketState.currentMult + step).toFixed(2));
+
+      const autoTarget = getAutoCashoutTarget();
+      if (autoTarget && rocketState.activeBetItem && !rocketState.cashedOut && rocketState.currentMult >= autoTarget) {
+        cashoutRocketBet(true);
+      }
+
+      if (rocketState.currentMult >= rocketState.crashAt) {
+        explodeRocket();
+        return;
+      }
+
+      if (multEl) multEl.textContent = rocketState.currentMult.toFixed(2) + "x";
+
+      const wrap = document.getElementById("rocketVehicleWrap");
+      if (wrap) {
+        const progress = Math.min(1, (rocketState.currentMult - 1) / 6);
+        const tx = Math.round(progress * 140);
+        const ty = -Math.round(progress * 95);
+        wrap.style.transform = `translate(${tx}px, ${ty}px)`;
+      }
+
+      if (tickCount % 2 === 0) {
+        spawnTrailDot();
+      }
+
+      updateRocketControlsUI();
+    }, 85);
+  }
+
+  function handleRocketActionClick() {
+    if (rocketState.phase === "betting") {
+      if (rocketState.activeBetItem) {
+        returnItemToStorage(rocketState.activeBetItem);
+        rocketState.activeBetItem = null;
+        document.getElementById("rocketStatusText").textContent = "Ставка отменена. Можешь выбрать другой подарок до конца таймера.";
+        renderRocketPicker();
+      } else if (rocketState.selectedItem) {
+        rocketState.activeBetItem = Object.assign({}, rocketState.selectedItem);
+        removeItemFromStorage(rocketState.selectedItem);
+        rocketState.selectedItem = null;
+        document.getElementById("rocketStatusText").textContent = `Ставка принята: ${rocketState.activeBetItem.name}. Ждём окончания таймера...`;
+        renderRocketPicker();
+      }
+      return;
+    }
+
+    if (rocketState.phase === "flying" && rocketState.activeBetItem && !rocketState.cashedOut) {
+      cashoutRocketBet(false);
+    }
+  }
+
+  const pageTitles = {
+    home: "Главная",
+    cases: "Все кейсы",
+    "case-detail": "Кейс",
+    upgrade: "Игры",
+    inventory: "Инвентарь",
+    referrals: "Рефералы",
+    profile: "Мой профиль",
+    admin: "Админ-панель"
+  };
+
+  function showPage(pageName) {
+    if (!pageName) return;
+    const section = document.getElementById("page-" + pageName);
+    if (!section) return;
+
+    document.querySelectorAll(".page").forEach((sec) => {
+      sec.classList.toggle("active", sec.id === "page-" + pageName);
+    });
+
+    document.querySelectorAll(".nav-link[data-page]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.page === pageName);
+    });
+
+    const crumb = document.getElementById("crumbName");
+    if (crumb) crumb.textContent = pageTitles[pageName] || pageName;
+
+    if (pageName === "upgrade") {
+      renderRocketPicker();
+    }
+
+    const sidebar = document.querySelector(".sidebar");
+    if (sidebar) sidebar.classList.remove("open");
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.addEventListener("click", function (event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const menuToggle = target.closest("#mobileMenu");
+    if (menuToggle) {
+      event.preventDefault();
+      event.stopPropagation();
+      const sidebar = document.querySelector(".sidebar");
+      if (sidebar) sidebar.classList.toggle("open");
+      return;
+    }
+
+    const gameTab = target.closest("[data-game-tab]");
+    if (gameTab) {
+      const tabId = gameTab.getAttribute("data-game-tab");
+      document.querySelectorAll("[data-game-tab]").forEach((b) => b.classList.toggle("active", b === gameTab));
+      document.querySelectorAll(".game-subview").forEach((v) => v.classList.toggle("active", v.id === "game-" + tabId));
+      if (tabId === "rocket-mode") renderRocketPicker();
+      return;
+    }
+
+    const presetAutoBtn = target.closest("[data-auto]");
+    if (presetAutoBtn) {
+      const val = presetAutoBtn.getAttribute("data-auto");
+      const input = document.getElementById("rocketAutoCashout");
+      if (input) input.value = val;
+      document.querySelectorAll("[data-auto]").forEach((b) => b.classList.toggle("active", b === presetAutoBtn));
+      return;
+    }
+
+    const pickRocketBtn = target.closest("[data-rocket-idx]");
+    if (pickRocketBtn && rocketState.phase === "betting" && !rocketState.activeBetItem) {
+      const idx = Number(pickRocketBtn.getAttribute("data-rocket-idx"));
+      const items = getInventoryItems();
+      if (items[idx]) {
+        rocketState.selectedItem = items[idx];
+        renderRocketPicker();
+      }
+      return;
+    }
+
+    if (target.closest("#rocketActionBtn")) {
+      event.preventDefault();
+      handleRocketActionClick();
+      return;
+    }
+
+    const navBtn = target.closest("[data-page], [data-go]");
+    if (navBtn) {
+      const dest = navBtn.getAttribute("data-page") || navBtn.getAttribute("data-go");
+      if (dest) {
+        event.preventDefault();
+        event.stopPropagation();
+        showPage(dest);
+      }
+      return;
+    }
+
+    const caseBtn = target.closest("[data-case]");
+    if (caseBtn) {
+      const caseKey = caseBtn.getAttribute("data-case");
+      currentCaseKey = caseKey;
+      syncCatalog();
+
+      showPage("case-detail");
+
+      const info = window.caseCatalog[caseKey] || customCases[caseKey];
+      if (info) {
+        const nameEl = document.getElementById("detailCaseName");
+        const descEl = document.getElementById("detailCaseDescription");
+        const tagEl = document.getElementById("detailCaseTag");
+        const priceEl = document.getElementById("detailCasePrice");
+        const imgEl = document.getElementById("detailCaseImage");
+        const openBtn = document.getElementById("startCaseBtn");
+
+        if (nameEl && info.name) nameEl.textContent = info.name;
+        if (descEl && info.description) descEl.textContent = info.description;
+        if (tagEl && info.tag) tagEl.textContent = info.tag;
+        if (priceEl) priceEl.textContent = info.price === 0 ? "FREE" : (info.price + " ★");
+        if (imgEl && info.image) imgEl.src = info.image;
+        if (openBtn) openBtn.setAttribute("data-active-case", caseKey);
+      }
+
+      renderDropsForCase(caseKey);
+      setTimeout(() => renderDropsForCase(caseKey), 50);
+      setTimeout(() => renderDropsForCase(caseKey), 200);
+      return;
+    }
+
+    const modal = document.getElementById("modal");
+    if (modal && modal.classList.contains("open")) {
+      if (target.closest("#modalClose") || target === modal) {
+        event.preventDefault();
+        modal.classList.remove("open");
+      }
+    }
+  }, true);
+
+  window.addEventListener("DOMContentLoaded", function () {
+    syncCatalog();
+    renderRocketPicker();
+    startBettingTimer();
+
+    const dropGrid = document.getElementById("caseDropGrid");
+    if (dropGrid && typeof MutationObserver !== "undefined") {
+      const observer = new MutationObserver(() => {
+        if (currentCaseKey && dropGrid.children.length === 0) {
+          renderDropsForCase(currentCaseKey);
+        }
+      });
+      observer.observe(dropGrid, { childList: true });
+    }
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+      } catch (e) {}
+    }
+  });
+})();
+</script>
+</body>
+</html>
+</html>
