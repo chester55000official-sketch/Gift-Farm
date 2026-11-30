@@ -35,14 +35,25 @@ let state = {
   referrals: 0,
   refCases: 0
 };
-let user = { id: "demo", first_name: "Игрок", last_name: "", username: "telegram_user", photo_url: "" };
+
+let user = {
+  id: "demo",
+  first_name: "Игрок",
+  last_name: "",
+  username: "telegram_user",
+  photo_url: ""
+};
+
 let selectedSource = null, selectedTarget = null, chosenChance = null, caseBusy = false;
 
 const FREE_CASE_COOLDOWN = 24 * 60 * 60 * 1000;
 const FREE_CASE_TIMER_KEY = "giftfarm_free_case_last_open";
+const USER_STORAGE_KEY = "giftfarm_user_profile";
 
 function isAdmin() {
-  return String(user.id) === String(ADMIN_ID);
+  if (String(user.id) === String(ADMIN_ID)) return true;
+  if (!tg?.initDataUnsafe?.user && window.GIFT_FARM_DEV_ADMIN === true) return true;
+  return false;
 }
 
 function getItem(id) {
@@ -54,7 +65,7 @@ function isStarItem(g) {
 }
 
 function safe(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
     "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
   }[c]));
 }
@@ -77,28 +88,39 @@ function save() {
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem("giftfarm_pro_state"));
-    if (d) state = { ...state, ...d };
+    if (d && typeof d === "object") state = { ...state, ...d };
+  } catch (e) {}
+
+  try {
+    const savedUser = JSON.parse(localStorage.getItem(USER_STORAGE_KEY));
+    if (savedUser && typeof savedUser === "object") {
+      user = {
+        id: String(savedUser.id || user.id),
+        first_name: savedUser.first_name || user.first_name,
+        last_name: savedUser.last_name || "",
+        username: savedUser.username ?? user.username,
+        photo_url: savedUser.photo_url || ""
+      };
+    }
   } catch (e) {}
 }
 
-function initUser() {
-  if (tg) {
-    tg.ready();
-    tg.expand();
-    const u = tg.initDataUnsafe?.user;
-    if (u) {
-      user = {
-        id: String(u.id),
-        first_name: u.first_name || "Игрок",
-        last_name: u.last_name || "",
-        username: u.username || "",
-        photo_url: u.photo_url || ""
-      };
-    }
-  }
-  if ($("sideName")) $("sideName").textContent = user.first_name;
-  if ($("profileName")) $("profileName").textContent = (user.first_name + " " + user.last_name).trim();
-  if ($("profileUsername")) $("profileUsername").textContent = user.username ? "@" + user.username : "Telegram Mini App";
+function saveUser() {
+  try {
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+  } catch (e) {}
+}
+
+function renderProfileHeader() {
+  const fullName = [user.first_name, user.last_name].map(s => String(s || "").trim()).filter(Boolean).join(" ") || "Игрок";
+  const handleText = user.username
+    ? (String(user.username).startsWith("@") ? String(user.username) : "@" + String(user.username))
+    : "Telegram Mini App";
+
+  if ($("sideName")) $("sideName").textContent = user.first_name || "Игрок";
+  if ($("profileName")) $("profileName").textContent = fullName;
+  if ($("profileUsername")) $("profileUsername").textContent = handleText;
+
   if (user.photo_url) {
     if ($("sideAvatar")) $("sideAvatar").src = user.photo_url;
     if ($("topAvatar")) $("topAvatar").src = user.photo_url;
@@ -108,11 +130,39 @@ function initUser() {
   if ($("adminNav")) {
     $("adminNav").classList.toggle("hidden", !isAdmin());
   }
+}
+
+function initUser() {
+  if (tg) {
+    try {
+      tg.ready();
+      tg.expand();
+    } catch (e) {}
+
+    const u = tg.initDataUnsafe?.user;
+    if (u && u.id) {
+      user = {
+        id: String(u.id),
+        first_name: u.first_name || "Игрок",
+        last_name: u.last_name || "",
+        username: u.username || "",
+        photo_url: u.photo_url || ""
+      };
+      saveUser();
+    }
+  }
+
+  renderProfileHeader();
 
   const ref = new URLSearchParams(location.search).get("startapp") || tg?.initDataUnsafe?.start_param;
-  if (ref?.startsWith("ref_")) localStorage.setItem("giftfarm_referrer", ref.slice(4));
+  if (ref?.startsWith("ref_")) {
+    try {
+      localStorage.setItem("giftfarm_referrer", ref.slice(4));
+    } catch (e) {}
+  }
+
   if ($("refLink")) {
-    $("refLink").value = tg
+    $("refLink").value = tg?.initDataUnsafe?.user?.id
       ? `https://t.me/${BOT}?startapp=ref_${user.id}`
       : "Открой сайт внутри Telegram, чтобы получить личную ссылку";
   }
@@ -196,6 +246,7 @@ function mountAdminTools() {
 }
 
 function go(page) {
+  if (!page) return;
   if (page === "admin" && !isAdmin()) {
     toast("Доступ к админ-панели закрыт");
     return;
@@ -213,16 +264,20 @@ function go(page) {
     admin: "Админ-панель"
   };
   if ($("crumbName")) $("crumbName").textContent = names[page] || "Главная";
+  if (page === "profile") renderProfileHeader();
   if (page === "upgrade") renderUpgrade();
   if (page === "inventory") renderInventory();
 }
 
 document.addEventListener("click", e => {
-  const nav = e.target.closest("[data-go]");
+  const nav = e.target.closest("[data-go], [data-page]");
   if (nav) {
-    e.stopImmediatePropagation();
-    go(nav.dataset.go);
-    return;
+    const dest = nav.dataset.page || nav.dataset.go;
+    if (dest) {
+      e.stopImmediatePropagation();
+      go(dest);
+      return;
+    }
   }
   const c = e.target.closest("[data-case]");
   if (c) {
@@ -231,15 +286,11 @@ document.addEventListener("click", e => {
   }
 }, true);
 
-document.querySelectorAll(".nav-link").forEach(b => b.addEventListener("click", e => {
-  e.stopImmediatePropagation();
-  go(b.dataset.page);
-}));
-
 if ($("caseBack")) $("caseBack").onclick = () => go("cases");
 if ($("startCaseBtn")) $("startCaseBtn").onclick = startActiveCase;
 
 function render() {
+  renderProfileHeader();
   if ($("balance")) $("balance").textContent = state.balance;
   if ($("homeCases")) $("homeCases").textContent = state.cases;
   if ($("homeUpgrades")) $("homeUpgrades").textContent = state.upgrades;
@@ -253,7 +304,6 @@ function render() {
   if ($("adminCases")) $("adminCases").textContent = state.cases;
   if ($("adminUpgrades")) $("adminUpgrades").textContent = state.upgrades;
   if ($("adminDrops")) $("adminDrops").textContent = state.drops.length;
-  if ($("adminNav")) $("adminNav").classList.toggle("hidden", !isAdmin());
   renderDrops();
   renderBest();
   renderInventory();
@@ -470,48 +520,56 @@ function award(id, caseName) {
     save();
     showModal(`<div class="win-result"><div class="modal-kicker">ТВОЙ ДРОП</div><img src="${g.img}"><h2>${g.name}</h2><div class="win-value">${g.price} ⭐</div><p>Предмет добавлен в твой инвентарь.</p><button class="btn-gold modal-full" id="winOk">Отлично!</button></div>`);
   }
-  $("winOk").onclick = closeModal;
+  if ($("winOk")) $("winOk").onclick = closeModal;
 }
 
 function showModal(html) {
-  $("modalBody").innerHTML = html;
-  $("modal").classList.add("show");
+  if ($("modalBody")) $("modalBody").innerHTML = html;
+  if ($("modal")) $("modal").classList.add("show");
 }
-function closeModal() { $("modal").classList.remove("show"); }
+function closeModal() {
+  if ($("modal")) $("modal").classList.remove("show");
+}
 if ($("modalClose")) $("modalClose").onclick = closeModal;
 if ($("modal")) $("modal").onclick = e => { if (e.target === $("modal")) closeModal(); };
 
 function renderUpgrade() {
-  $("sourcePicker").innerHTML = state.inventory.length
-    ? state.inventory.map((id, i) => {
-      const g = getItem(id);
-      return `<button class="pick-item ${selectedSource === i ? "selected" : ""}" data-source="${i}"><img src="${g.img}"><b>${g.name}</b><small>${g.price} ⭐</small></button>`;
-    }).join("")
-    : '<div class="feed-empty">Инвентарь пуст</div>';
+  if ($("sourcePicker")) {
+    $("sourcePicker").innerHTML = state.inventory.length
+      ? state.inventory.map((id, i) => {
+        const g = getItem(id);
+        return `<button class="pick-item ${selectedSource === i ? "selected" : ""}" data-source="${i}"><img src="${g.img}"><b>${g.name}</b><small>${g.price} ⭐</small></button>`;
+      }).join("")
+      : '<div class="feed-empty">Инвентарь пуст</div>';
 
-  $("targetPicker").innerHTML = items.filter(g => g.price > 1).map(g => `<button class="pick-item ${selectedTarget === g.id ? "selected" : ""}" data-target="${g.id}"><img src="${g.img}"><b>${g.name}</b><small>${g.price} ⭐</small></button>`).join("");
+    $("sourcePicker").querySelectorAll("[data-source]").forEach(b => b.onclick = () => {
+      selectedSource = Number(b.dataset.source);
+      updateUpgrade();
+    });
+  }
 
-  $("sourcePicker").querySelectorAll("[data-source]").forEach(b => b.onclick = () => {
-    selectedSource = Number(b.dataset.source);
-    updateUpgrade();
-  });
-  $("targetPicker").querySelectorAll("[data-target]").forEach(b => b.onclick = () => {
-    selectedTarget = b.dataset.target;
-    updateUpgrade();
-  });
+  if ($("targetPicker")) {
+    $("targetPicker").innerHTML = items.filter(g => g.price > 1).map(g => `<button class="pick-item ${selectedTarget === g.id ? "selected" : ""}" data-target="${g.id}"><img src="${g.img}"><b>${g.name}</b><small>${g.price} ⭐</small></button>`).join("");
+    $("targetPicker").querySelectorAll("[data-target]").forEach(b => b.onclick = () => {
+      selectedTarget = b.dataset.target;
+      updateUpgrade();
+    });
+  }
   updateUpgrade();
 }
 
 function updateUpgrade() {
   const s = selectedSource !== null ? getItem(state.inventory[selectedSource]) : null;
   const t = selectedTarget ? getItem(selectedTarget) : null;
-  $("sourceSlot").innerHTML = s ? `<div class="slot-item"><img src="${s.img}"><b>${s.name}</b><small>${s.price} ⭐</small></div>` : '<div class="slot-placeholder"><span>＋</span><b>Выбери предмет</b><small>Из своего инвентаря</small></div>';
-  $("targetSlot").innerHTML = t ? `<div class="slot-item"><img src="${t.img}"><b>${t.name}</b><small>${t.price} ⭐</small></div>` : '<div class="slot-placeholder"><span>✧</span><b>Выбери цель</b><small>Которую хочешь получить</small></div>';
+  if ($("sourceSlot")) $("sourceSlot").innerHTML = s ? `<div class="slot-item"><img src="${s.img}"><b>${s.name}</b><small>${s.price} ⭐</small></div>` : '<div class="slot-placeholder"><span>＋</span><b>Выбери предмет</b><small>Из своего инвентаря</small></div>';
+  if ($("targetSlot")) $("targetSlot").innerHTML = t ? `<div class="slot-item"><img src="${t.img}"><b>${t.name}</b><small>${t.price} ⭐</small></div>` : '<div class="slot-placeholder"><span>✧</span><b>Выбери цель</b><small>Которую хочешь получить</small></div>';
   let chance = s && t && t.price > s.price ? Math.max(1, Math.min(95, Math.floor(s.price / t.price * 90))) : 0;
   if (chosenChance) chance = Math.min(chance, chosenChance);
-  $("chanceText").innerHTML = `${chance}<small>%</small>`;
-  $("upgradeBtn").disabled = !(s && t && t.price > s.price);
-  $("upgradeBtn").textContent = s && t && t.price > s.price ? "↗  УЛУЧШИТЬ" : "ВЫБЕРИ ПРЕДМЕТЫ";
+  if ($("chanceText")) $("chanceText").innerHTML = `${chance}<small>%</small>`;
+  if ($("upgradeBtn")) {
+    $("upgradeBtn").disabled = !(s && t && t.price > s.price);
+    $("upgradeBtn").textContent = s && t && t.price > s.price ? "↗  УЛУЧШИТЬ" : "ВЫБЕРИ ПРЕДМЕТЫ";
+  }
   document.querySelectorAll(".chance-presets button").forEach(b => b.classList.toggle("selected", Number(b.dataset.chance) === chosenChance));
 }
 
@@ -544,7 +602,7 @@ if ($("upgradeBtn")) $("upgradeBtn").onclick = () => {
 
 function openDeposit() {
   showModal(`<div class="modal-kicker">ПОПОЛНЕНИЕ БАЛАНСА</div><h2>Пополни звёзды</h2><p>Укажи любую сумму Telegram Stars и, если есть, промокод.</p><label>Количество звёзд</label><input id="depositAmount" type="number" min="1" max="100000" placeholder="Например, 549"><label>Промокод</label><input id="depositPromo" placeholder="Например, GHOST"><button class="btn-gold modal-full" id="payBtn">Перейти к оплате →</button><p>В этой сборке оплата включается после подключения backend. Не вводи токен бота на сайте.</p>`);
-  $("payBtn").onclick = submitDeposit;
+  if ($("payBtn")) $("payBtn").onclick = submitDeposit;
 }
 
 if ($("depositBtn")) $("depositBtn").onclick = openDeposit;
@@ -607,7 +665,7 @@ if ($("createPromo")) $("createPromo").onclick = async () => {
   }
   state.promos.push({ code, amount, uses });
   save();
-  $("promoMessage").textContent = "Промокод добавлен в демо-список.";
+  if ($("promoMessage")) $("promoMessage").textContent = "Промокод добавлен в демо-список.";
   toast("Промокод создан");
 };
 
