@@ -1,184 +1,3 @@
-const ADMIN_ID = "7526478947";
-const tg = window.Telegram?.WebApp;
-const API = window.GIFT_FARM_API || "";
-const BOT = window.GIFT_FARM_BOT_USERNAME || "GiftFarmDep_bot";
-const $ = id => document.getElementById(id);
-
-const items = [
-  { id: "s1", name: "1 звезда", price: 1, img: "star.png" },
-  { id: "s3", name: "3 звезды", price: 3, img: "star.png" },
-  { id: "s5", name: "5 звёзд", price: 5, img: "star.png" },
-  { id: "s8", name: "8 звёзд", price: 8, img: "star.png" },
-  { id: "s10", name: "10 звёзд", price: 10, img: "star.png" },
-  { id: "bear", name: "Мишка", price: 7, img: "bear.png" },
-  { id: "cake", name: "Торт", price: 65, img: "cake.png" },
-  { id: "bunny", name: "Желейный зайка", price: 85, img: "bunny.png" },
-  { id: "locket", name: "Медальон-сердце", price: 120, img: "locket.png" },
-  { id: "chimp", name: "Обезьянка", price: 180, img: "chimp.png" },
-  { id: "rocket", name: "Ракета", price: 35, img: "rocket.png" },
-  { id: "gift", name: "Подарок", price: 60, img: "gift.png" },
-  { id: "trophy", name: "Кубок", price: 120, img: "trophy.png" },
-  { id: "signet", name: "Перстень", price: 250, img: "signet.png" },
-  { id: "diamond", name: "Алмаз", price: 250, img: "diamond.png" },
-  { id: "ring", name: "Кольцо с жемчугом", price: 400, img: "ring.png" }
-];
-
-let state = {
-  balance: 0,
-  cases: 0,
-  upgrades: 0,
-  withdrawals: 0,
-  inventory: [],
-  drops: [],
-  activity: [],
-  promos: [],
-  referrals: 0,
-  refCases: 0
-};
-
-let user = {
-  id: ADMIN_ID,
-  first_name: "Игрок",
-  last_name: "",
-  username: "telegram_user",
-  photo_url: ""
-};
-
-let selectedSource = null, selectedTarget = null, chosenChance = null, caseBusy = false;
-
-const FREE_CASE_COOLDOWN = 24 * 60 * 60 * 1000;
-const FREE_CASE_TIMER_KEY = "giftfarm_free_case_last_open";
-const USER_STORAGE_KEY = "giftfarm_user_profile";
-
-function getCurrentUserId() {
-  const tgId = tg?.initDataUnsafe?.user?.id;
-  if (tgId) return String(tgId);
-  return String(user.id || "");
-}
-
-function isAdmin() {
-  return getCurrentUserId() === String(ADMIN_ID);
-}
-
-function getItem(id) {
-  return items.find(x => x.id === id) || items[0];
-}
-
-function isStarItem(g) {
-  return Boolean(g && (g.id?.startsWith("s") || g.img === "star.png"));
-}
-
-function safe(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
-  }[c]));
-}
-
-function toast(message) {
-  const el = $("toast");
-  if (!el) return;
-  el.textContent = message;
-  el.classList.add("show");
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.remove("show"), 2500);
-}
-
-function save() {
-  try {
-    localStorage.setItem("giftfarm_pro_state", JSON.stringify(state));
-  } catch (e) {}
-  render();
-}
-
-function saveUser() {
-  try {
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
-  } catch (e) {}
-}
-
-function load() {
-  try {
-    const d = JSON.parse(localStorage.getItem("giftfarm_pro_state"));
-    if (d && typeof d === "object") state = { ...state, ...d };
-  } catch (e) {}
-
-  try {
-    const savedUser = JSON.parse(localStorage.getItem(USER_STORAGE_KEY));
-    if (savedUser && typeof savedUser === "object") {
-      user = {
-        id: String(savedUser.id || ADMIN_ID),
-        first_name: String(savedUser.first_name || "Игрок"),
-        last_name: String(savedUser.last_name || ""),
-        username: String(savedUser.username || "telegram_user"),
-        photo_url: String(savedUser.photo_url || "")
-      };
-    }
-  } catch (e) {}
-}
-
-function applyProfileToDOM() {
-  const first = String(user.first_name || "").trim() || "Игрок";
-  const last = String(user.last_name || "").trim();
-  const fullName = [first, last].filter(Boolean).join(" ") || "Игрок";
-  const rawUsername = String(user.username || "").trim().replace(/^@+/, "");
-  const usernameText = rawUsername ? "@" + rawUsername : "@telegram_user";
-
-  if ($("sideName")) $("sideName").textContent = first;
-  if ($("profileName")) $("profileName").textContent = fullName;
-  if ($("profileUsername")) $("profileUsername").textContent = usernameText;
-
-  if (user.photo_url) {
-    if ($("sideAvatar")) $("sideAvatar").src = user.photo_url;
-    if ($("topAvatar")) $("topAvatar").src = user.photo_url;
-    if ($("profileAvatar")) $("profileAvatar").src = user.photo_url;
-  }
-
-  const adminBtn = $("adminNav");
-  if (adminBtn) {
-    const allowed = isAdmin();
-    adminBtn.classList.toggle("hidden", !allowed);
-    adminBtn.style.display = allowed ? "" : "none";
-  }
-}
-
-function initUser() {
-  if (tg) {
-    try {
-      tg.ready();
-      tg.expand();
-    } catch (e) {}
-
-    const u = tg.initDataUnsafe?.user;
-    if (u && u.id) {
-      user = {
-        id: String(u.id),
-        first_name: String(u.first_name || "Игрок"),
-        last_name: String(u.last_name || ""),
-        username: String(u.username || "telegram_user"),
-        photo_url: String(u.photo_url || "")
-      };
-      saveUser();
-    }
-  }
-
-  applyProfileToDOM();
-
-  const ref = new URLSearchParams(location.search).get("startapp") || tg?.initDataUnsafe?.start_param;
-  if (ref?.startsWith("ref_")) {
-    try {
-      localStorage.setItem("giftfarm_referrer", ref.slice(4));
-    } catch (e) {}
-  }
-
-  if ($("refLink")) {
-    $("refLink").value = tg?.initDataUnsafe?.user?.id
-      ? `https://t.me/${BOT}?startapp=ref_${getCurrentUserId()}`
-      : "Открой сайт внутри Telegram, чтобы получить личную ссылку";
-  }
-
-  mountAdminTools();
-}
-
 function mountAdminTools() {
   const adminPage = $("page-admin");
   if (!adminPage || $("adminCustomTools")) return;
@@ -207,22 +26,13 @@ function mountAdminTools() {
   `;
 
   const statsPanel = adminPage.querySelector(".admin-stats");
-  if (statsPanel) {
-    adminPage.insertBefore(box, statsPanel);
-  } else {
-    adminPage.appendChild(box);
-  }
+  if (statsPanel) adminPage.insertBefore(box, statsPanel);
+  else adminPage.appendChild(box);
 
   $("adminGrantStarsBtn").onclick = () => {
-    if (!isAdmin()) {
-      toast("Нет доступа");
-      return;
-    }
+    if (!isAdmin()) return toast("Нет доступа");
     const amt = Number($("adminGrantStars").value);
-    if (!Number.isFinite(amt) || amt <= 0) {
-      toast("Укажи корректное число звёзд");
-      return;
-    }
+    if (!Number.isFinite(amt) || amt <= 0) return toast("Укажи корректное число звёзд");
     state.balance += Math.floor(amt);
     state.activity.push(`Админ выдал себе +${Math.floor(amt)} ⭐`);
     save();
@@ -230,10 +40,7 @@ function mountAdminTools() {
   };
 
   $("adminResetFreeCaseBtn").onclick = () => {
-    if (!isAdmin()) {
-      toast("Нет доступа");
-      return;
-    }
+    if (!isAdmin()) return toast("Нет доступа");
     localStorage.removeItem(FREE_CASE_TIMER_KEY);
     state.activity.push("Админ возобновил кейс «За Ник»");
     save();
@@ -241,12 +48,8 @@ function mountAdminTools() {
   };
 
   $("adminGiveItemBtn").onclick = () => {
-    if (!isAdmin()) {
-      toast("Нет доступа");
-      return;
-    }
-    const itemId = $("adminGiveItemSelect").value;
-    const g = getItem(itemId);
+    if (!isAdmin()) return toast("Нет доступа");
+    const g = getItem($("adminGiveItemSelect").value);
     state.inventory.push(g.id);
     state.activity.push(`Админ выдал себе предмет: ${g.name}`);
     save();
@@ -267,14 +70,9 @@ function go(page) {
   document.querySelectorAll(".nav-link").forEach(n => n.classList.toggle("active", n.dataset.page === page));
 
   const names = {
-    home: "Главная",
-    cases: "Все кейсы",
-    "case-detail": "Кейс",
-    upgrade: "Апгрейдер",
-    inventory: "Инвентарь",
-    referrals: "Рефералы",
-    profile: "Профиль",
-    admin: "Админ-панель"
+    home: "Главная", cases: "Все кейсы", "case-detail": "Кейс",
+    upgrade: "Апгрейдер", inventory: "Инвентарь",
+    referrals: "Рефералы", profile: "Профиль", admin: "Админ-панель"
   };
   if ($("crumbName")) $("crumbName").textContent = names[page] || "Главная";
 
@@ -306,9 +104,7 @@ document.addEventListener("click", e => {
   }
 
   const c = target.closest("[data-case]");
-  if (c) {
-    openCase(c.dataset.case);
-  }
+  if (c) openCase(c.dataset.case);
 });
 
 if ($("caseBack")) $("caseBack").onclick = () => go("cases");
@@ -355,8 +151,8 @@ function renderBest() {
   const now = Date.now();
   state.drops = state.drops.filter(d => now - d.time < 86400000);
   const best = state.drops.slice().sort((a, b) => getItem(b.item).price - getItem(a.item).price)[0];
-  const userLine = $("topDropPlayer");
-  const timer = $("topDropTimer");
+  const userLine = $("topDropPlayer"), timer = $("topDropTimer");
+
   if (best) {
     const g = getItem(best.item);
     const left = Math.max(0, 86400 - Math.floor((now - best.time) / 1000));
@@ -415,6 +211,7 @@ const caseCatalog = {
   rich: { name: "Миллионер", tag: "VIP КЕЙС", description: "Только дорогие подарки: обезьянки, перстни и кольца. Для больших ставок.", price: 100, image: "ring.png", pool: ["s10", "gift", "chimp", "locket", "signet", "diamond", "ring"], weights: [15, 15, 18, 14, 14, 12, 12] },
   inferno: { name: "Инферно", tag: "ХАРДКОР", description: "Высокий риск — максимальный дроп. Сгорает почти всё, но и кольцо ближе.", price: 150, image: "signet.png", pool: ["s1", "s5", "bear", "bunny", "chimp", "signet", "ring"], weights: [25, 18, 15, 12, 12, 10, 8] }
 };
+
 window.caseCatalog = caseCatalog;
 
 function openCase(kind) {
@@ -470,11 +267,9 @@ function startActiveCase() {
       $("verifyNick").onclick = () => verifyNick();
       return;
     }
-
     openFreeCase();
     return;
   }
-
   playCase(c.name, c.price, c.pool, c.weights);
 }
 
@@ -495,14 +290,12 @@ async function verifyNick() {
     toast("Добавь @" + BOT + " в отображаемое имя Telegram");
     return;
   }
-
   const remaining = getFreeCaseRemaining();
   if (remaining > 0) {
     closeModal();
     showModal(`<div class="modal-kicker">БЕСПЛАТНЫЙ КЕЙС</div><h2>Кейс «За Ник»</h2><p>Ты уже открывал этот кейс.</p><p><b>Следующее открытие через:</b></p><h2>${formatCooldown(remaining)}</h2>`);
     return;
   }
-
   closeModal();
   openFreeCase();
 }
@@ -554,6 +347,7 @@ function showModal(html) {
   if ($("modalBody")) $("modalBody").innerHTML = html;
   if ($("modal")) $("modal").classList.add("show");
 }
+
 function closeModal() {
   if ($("modal")) $("modal").classList.remove("show");
 }
@@ -588,8 +382,10 @@ function renderUpgrade() {
 function updateUpgrade() {
   const s = selectedSource !== null ? getItem(state.inventory[selectedSource]) : null;
   const t = selectedTarget ? getItem(selectedTarget) : null;
+
   if ($("sourceSlot")) $("sourceSlot").innerHTML = s ? `<div class="slot-item"><img src="${s.img}"><b>${s.name}</b><small>${s.price} ⭐</small></div>` : '<div class="slot-placeholder"><span>＋</span><b>Выбери предмет</b><small>Из своего инвентаря</small></div>';
   if ($("targetSlot")) $("targetSlot").innerHTML = t ? `<div class="slot-item"><img src="${t.img}"><b>${t.name}</b><small>${t.price} ⭐</small></div>` : '<div class="slot-placeholder"><span>✧</span><b>Выбери цель</b><small>Которую хочешь получить</small></div>';
+
   let chance = s && t && t.price > s.price ? Math.max(1, Math.min(95, Math.floor(s.price / t.price * 90))) : 0;
   if (chosenChance) chance = Math.min(chance, chosenChance);
   if ($("chanceText")) $("chanceText").innerHTML = `${chance}<small>%</small>`;
