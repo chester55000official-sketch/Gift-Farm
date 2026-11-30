@@ -37,8 +37,8 @@ let state = {
 };
 
 let user = {
-  id: "demo",
-  first_name: "Игрок",
+  id: ADMIN_ID,
+  first_name: "Максим",
   last_name: "",
   username: "telegram_user",
   photo_url: ""
@@ -51,9 +51,11 @@ const FREE_CASE_TIMER_KEY = "giftfarm_free_case_last_open";
 const USER_STORAGE_KEY = "giftfarm_user_profile";
 
 function isAdmin() {
-  if (String(user.id) === String(ADMIN_ID)) return true;
-  if (!tg?.initDataUnsafe?.user && window.GIFT_FARM_DEV_ADMIN === true) return true;
-  return false;
+  const tgUser = tg?.initDataUnsafe?.user;
+  if (tgUser && tgUser.id) {
+    return String(tgUser.id) === String(ADMIN_ID);
+  }
+  return String(user.id) === String(ADMIN_ID);
 }
 
 function getItem(id) {
@@ -111,15 +113,18 @@ function saveUser() {
   } catch (e) {}
 }
 
-function renderProfileHeader() {
-  const fullName = [user.first_name, user.last_name].map(s => String(s || "").trim()).filter(Boolean).join(" ") || "Игрок";
-  const handleText = user.username
-    ? (String(user.username).startsWith("@") ? String(user.username) : "@" + String(user.username))
-    : "Telegram Mini App";
+function applyProfileToDOM() {
+  const firstName = String(user.first_name || "Игрок").trim() || "Игрок";
+  const lastName = String(user.last_name || "").trim();
+  const fullName = [firstName, lastName].filter(Boolean).join(" ");
+  const rawUser = String(user.username || "").trim();
+  const usernameDisplay = rawUser
+    ? (rawUser.startsWith("@") ? rawUser : "@" + rawUser)
+    : "@telegram_user";
 
-  if ($("sideName")) $("sideName").textContent = user.first_name || "Игрок";
+  if ($("sideName")) $("sideName").textContent = firstName;
   if ($("profileName")) $("profileName").textContent = fullName;
-  if ($("profileUsername")) $("profileUsername").textContent = handleText;
+  if ($("profileUsername")) $("profileUsername").textContent = usernameDisplay;
 
   if (user.photo_url) {
     if ($("sideAvatar")) $("sideAvatar").src = user.photo_url;
@@ -128,7 +133,9 @@ function renderProfileHeader() {
   }
 
   if ($("adminNav")) {
-    $("adminNav").classList.toggle("hidden", !isAdmin());
+    const allowed = isAdmin();
+    $("adminNav").classList.toggle("hidden", !allowed);
+    $("adminNav").style.display = allowed ? "" : "none";
   }
 }
 
@@ -152,7 +159,7 @@ function initUser() {
     }
   }
 
-  renderProfileHeader();
+  applyProfileToDOM();
 
   const ref = new URLSearchParams(location.search).get("startapp") || tg?.initDataUnsafe?.start_param;
   if (ref?.startsWith("ref_")) {
@@ -248,7 +255,7 @@ function mountAdminTools() {
 function go(page) {
   if (!page) return;
   if (page === "admin" && !isAdmin()) {
-    toast("Доступ к админ-панели закрыт");
+    toast("Нет доступа к админ-панели");
     return;
   }
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + page));
@@ -264,7 +271,7 @@ function go(page) {
     admin: "Админ-панель"
   };
   if ($("crumbName")) $("crumbName").textContent = names[page] || "Главная";
-  if (page === "profile") renderProfileHeader();
+  applyProfileToDOM();
   if (page === "upgrade") renderUpgrade();
   if (page === "inventory") renderInventory();
 }
@@ -290,7 +297,7 @@ if ($("caseBack")) $("caseBack").onclick = () => go("cases");
 if ($("startCaseBtn")) $("startCaseBtn").onclick = startActiveCase;
 
 function render() {
-  renderProfileHeader();
+  applyProfileToDOM();
   if ($("balance")) $("balance").textContent = state.balance;
   if ($("homeCases")) $("homeCases").textContent = state.cases;
   if ($("homeUpgrades")) $("homeUpgrades").textContent = state.upgrades;
