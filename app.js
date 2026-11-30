@@ -26,7 +26,8 @@ let user={id:"demo",first_name:"Игрок",last_name:"",username:"telegram_user
 let selectedSource=null,selectedTarget=null,chosenChance=null,caseBusy=false;
 
 function getItem(id){return items.find(x=>x.id===id)||items[0]}
-function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function isStarItem(g){return Boolean(g&&(g.id?.startsWith("s")||g.img==="star.png"))}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&","<":"<",">":">",'"':""","'":"'"}[c]))}
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2500)}
 function save(){try{localStorage.setItem("giftfarm_pro_state",JSON.stringify(state))}catch(e){}render()}
 function load(){try{const d=JSON.parse(localStorage.getItem("giftfarm_pro_state"));if(d)state={...state,...d}}catch(e){}}
@@ -65,8 +66,8 @@ document.addEventListener("click",e=>{
  const nav=e.target.closest("[data-go]");
  if(nav){go(nav.dataset.go);return;}
  const c=e.target.closest("[data-case]");
- if(c)openCase(c.dataset.case);
-});
+ if(c){e.stopImmediatePropagation();openCase(c.dataset.case);}
+},true);
 document.querySelectorAll(".nav-link").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 $("caseBack").onclick=()=>go("cases");
 $("startCaseBtn").onclick=startActiveCase;
@@ -167,6 +168,7 @@ const caseCatalog={
  rich:{name:"Миллионер",tag:"VIP КЕЙС",description:"Только дорогие подарки: обезьянки, перстни и кольца. Для больших ставок.",price:100,image:"ring.png",pool:["s10","gift","chimp","locket","signet","diamond","ring"],weights:[15,15,18,14,14,12,12]},
  inferno:{name:"Инферно",tag:"ХАРДКОР",description:"Высокий риск — максимальный дроп. Сгорает почти всё, но и кольцо ближе.",price:150,image:"signet.png",pool:["s1","s5","bear","bunny","chimp","signet","ring"],weights:[25,18,15,12,12,10,8]}
 };
+window.caseCatalog=caseCatalog;
 
 function openCase(kind){
  if(caseBusy)return;
@@ -183,12 +185,12 @@ function openCase(kind){
  $("detailDropsCount").textContent=`${c.pool.length} ПРЕДМЕТОВ`;
  $("caseDropGrid").innerHTML=c.pool.map((id,i)=>{
   const g=getItem(id),chance=c.weights[i];
-  return `<div class="case-drop-card"><div class="drop-card-art"><img src="${g.img}" alt="${safe(g.name)}"></div><div class="drop-card-info"><b>${safe(g.name)}</b><small>${g.price} ⭐</small></div><span class="drop-chance">${chance}%</span></div>`;
+  const label=isStarItem(g)?`+${g.price} ⭐ на баланс`:`${g.price} ⭐`;
+  return `<div class="case-drop-card"><div class="drop-card-art"><img src="${g.img}" alt="${safe(g.name)}"></div><div class="drop-card-info"><b>${safe(g.name)}</b><small>${label}</small></div><span class="drop-chance">${chance}%</span></div>`;
  }).join("");
  go("case-detail");
 }
 
-// Ограничение бесплатного кейса: 24 часа
 const FREE_CASE_COOLDOWN = 24 * 60 * 60 * 1000;
 const FREE_CASE_TIMER_KEY = "giftfarm_free_case_last_open";
 
@@ -236,7 +238,6 @@ function openFreeCase(){
   toast("Кейс будет доступен через "+formatCooldown(remaining));
   return;
  }
- // Записываем время открытия
  localStorage.setItem(FREE_CASE_TIMER_KEY,String(Date.now()));
  const c=caseCatalog.free;
  playCase(c.name,c.price,c.pool,c.weights);
@@ -268,7 +269,7 @@ function playCase(name,cost,pool,weights){
  }
  if(cost)state.balance-=cost;
  caseBusy=true;
- const win=weighted(pool,weights),sequence=Array.from({length:27},()=>items[Math.floor(Math.random()*items.length)]);
+ const win=weighted(pool,weights),sequence=Array.from({length:27},()=>getItem(weighted(pool,weights)));
  sequence[22]=getItem(win);
  const html=`<div class="modal-kicker">GIFT FARM • CASE OPENING</div><h2>${name}</h2><p>Лови свой подарок — прокрутка уже началась!</p><div class="roulette-frame"><div class="roulette-strip" id="rouletteStrip">${sequence.map(g=>`<img src="${g.img}">`).join("")}</div></div><p style="text-align:center">Удачи! ✦</p>`;
  showModal(html);
@@ -285,12 +286,20 @@ function playCase(name,cost,pool,weights){
 
 function award(id,caseName){
  const g=getItem(id);
- state.inventory.push(id);
+ const starReward=isStarItem(g);
  state.cases++;
  state.drops.push({item:id,player:user.first_name,username:user.username,time:Date.now()});
- state.activity.push(`Открыт кейс «${caseName}» — выпал ${g.name}`);
- save();
- showModal(`<div class="win-result"><div class="modal-kicker">ТВОЙ ДРОП</div><img src="${g.img}"><h2>${g.name}</h2><div class="win-value">${g.price} ⭐</div><p>Предмет добавлен в твой инвентарь.</p><button class="btn-gold modal-full" id="winOk">Отлично!</button></div>`);
+ if(starReward){
+  state.balance+=g.price;
+  state.activity.push(`Открыт кейс «${caseName}» — начислено +${g.price} ⭐ на баланс`);
+  save();
+  showModal(`<div class="win-result"><div class="modal-kicker">ЗВЁЗДЫ НА БАЛАНС</div><img src="${g.img}"><h2>${g.name}</h2><div class="win-value">+${g.price} ⭐</div><p>Звёзды зачислены напрямую на твой баланс.</p><button class="btn-gold modal-full" id="winOk">Отлично!</button></div>`);
+ }else{
+  state.inventory.push(id);
+  state.activity.push(`Открыт кейс «${caseName}» — выпал ${g.name}`);
+  save();
+  showModal(`<div class="win-result"><div class="modal-kicker">ТВОЙ ДРОП</div><img src="${g.img}"><h2>${g.name}</h2><div class="win-value">${g.price} ⭐</div><p>Предмет добавлен в твой инвентарь.</p><button class="btn-gold modal-full" id="winOk">Отлично!</button></div>`);
+ }
  $("winOk").onclick=closeModal;
 }
 
