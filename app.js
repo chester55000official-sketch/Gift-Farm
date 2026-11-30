@@ -38,7 +38,7 @@ let state = {
 
 let user = {
   id: ADMIN_ID,
-  first_name: "Максим",
+  first_name: "Игрок",
   last_name: "",
   username: "telegram_user",
   photo_url: ""
@@ -50,12 +50,14 @@ const FREE_CASE_COOLDOWN = 24 * 60 * 60 * 1000;
 const FREE_CASE_TIMER_KEY = "giftfarm_free_case_last_open";
 const USER_STORAGE_KEY = "giftfarm_user_profile";
 
+function getCurrentUserId() {
+  const tgId = tg?.initDataUnsafe?.user?.id;
+  if (tgId) return String(tgId);
+  return String(user.id || "");
+}
+
 function isAdmin() {
-  const tgUser = tg?.initDataUnsafe?.user;
-  if (tgUser && tgUser.id) {
-    return String(tgUser.id) === String(ADMIN_ID);
-  }
-  return String(user.id) === String(ADMIN_ID);
+  return getCurrentUserId() === String(ADMIN_ID);
 }
 
 function getItem(id) {
@@ -77,7 +79,8 @@ function toast(message) {
   if (!el) return;
   el.textContent = message;
   el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 2500);
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 2500);
 }
 
 function save() {
@@ -85,6 +88,12 @@ function save() {
     localStorage.setItem("giftfarm_pro_state", JSON.stringify(state));
   } catch (e) {}
   render();
+}
+
+function saveUser() {
+  try {
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+  } catch (e) {}
 }
 
 function load() {
@@ -97,34 +106,26 @@ function load() {
     const savedUser = JSON.parse(localStorage.getItem(USER_STORAGE_KEY));
     if (savedUser && typeof savedUser === "object") {
       user = {
-        id: String(savedUser.id || user.id),
-        first_name: savedUser.first_name || user.first_name,
-        last_name: savedUser.last_name || "",
-        username: savedUser.username ?? user.username,
-        photo_url: savedUser.photo_url || ""
+        id: String(savedUser.id || ADMIN_ID),
+        first_name: String(savedUser.first_name || "Игрок"),
+        last_name: String(savedUser.last_name || ""),
+        username: String(savedUser.username || "telegram_user"),
+        photo_url: String(savedUser.photo_url || "")
       };
     }
   } catch (e) {}
 }
 
-function saveUser() {
-  try {
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
-  } catch (e) {}
-}
-
 function applyProfileToDOM() {
-  const firstName = String(user.first_name || "Игрок").trim() || "Игрок";
-  const lastName = String(user.last_name || "").trim();
-  const fullName = [firstName, lastName].filter(Boolean).join(" ");
-  const rawUser = String(user.username || "").trim();
-  const usernameDisplay = rawUser
-    ? (rawUser.startsWith("@") ? rawUser : "@" + rawUser)
-    : "@telegram_user";
+  const first = String(user.first_name || "").trim() || "Игрок";
+  const last = String(user.last_name || "").trim();
+  const fullName = [first, last].filter(Boolean).join(" ") || "Игрок";
+  const rawUsername = String(user.username || "").trim().replace(/^@+/, "");
+  const usernameText = rawUsername ? "@" + rawUsername : "@telegram_user";
 
-  if ($("sideName")) $("sideName").textContent = firstName;
+  if ($("sideName")) $("sideName").textContent = first;
   if ($("profileName")) $("profileName").textContent = fullName;
-  if ($("profileUsername")) $("profileUsername").textContent = usernameDisplay;
+  if ($("profileUsername")) $("profileUsername").textContent = usernameText;
 
   if (user.photo_url) {
     if ($("sideAvatar")) $("sideAvatar").src = user.photo_url;
@@ -132,10 +133,11 @@ function applyProfileToDOM() {
     if ($("profileAvatar")) $("profileAvatar").src = user.photo_url;
   }
 
-  if ($("adminNav")) {
+  const adminBtn = $("adminNav");
+  if (adminBtn) {
     const allowed = isAdmin();
-    $("adminNav").classList.toggle("hidden", !allowed);
-    $("adminNav").style.display = allowed ? "" : "none";
+    adminBtn.classList.toggle("hidden", !allowed);
+    adminBtn.style.display = allowed ? "" : "none";
   }
 }
 
@@ -150,10 +152,10 @@ function initUser() {
     if (u && u.id) {
       user = {
         id: String(u.id),
-        first_name: u.first_name || "Игрок",
-        last_name: u.last_name || "",
-        username: u.username || "",
-        photo_url: u.photo_url || ""
+        first_name: String(u.first_name || "Игрок"),
+        last_name: String(u.last_name || ""),
+        username: String(u.username || "telegram_user"),
+        photo_url: String(u.photo_url || "")
       };
       saveUser();
     }
@@ -170,7 +172,7 @@ function initUser() {
 
   if ($("refLink")) {
     $("refLink").value = tg?.initDataUnsafe?.user?.id
-      ? `https://t.me/${BOT}?startapp=ref_${user.id}`
+      ? `https://t.me/${BOT}?startapp=ref_${getCurrentUserId()}`
       : "Открой сайт внутри Telegram, чтобы получить личную ссылку";
   }
 
@@ -255,11 +257,15 @@ function mountAdminTools() {
 function go(page) {
   if (!page) return;
   if (page === "admin" && !isAdmin()) {
-    toast("Нет доступа к админ-панели");
+    toast("Доступ к админ-панели закрыт");
     return;
   }
+  const targetSection = $("page-" + page);
+  if (!targetSection) return;
+
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + page));
   document.querySelectorAll(".nav-link").forEach(n => n.classList.toggle("active", n.dataset.page === page));
+
   const names = {
     home: "Главная",
     cases: "Все кейсы",
@@ -271,27 +277,39 @@ function go(page) {
     admin: "Админ-панель"
   };
   if ($("crumbName")) $("crumbName").textContent = names[page] || "Главная";
+
   applyProfileToDOM();
   if (page === "upgrade") renderUpgrade();
   if (page === "inventory") renderInventory();
+
+  const sidebar = document.querySelector(".sidebar");
+  if (sidebar) sidebar.classList.remove("open");
 }
 
 document.addEventListener("click", e => {
-  const nav = e.target.closest("[data-go], [data-page]");
+  const target = e.target;
+  if (!(target instanceof Element)) return;
+
+  if (target.closest("#mobileMenu")) {
+    const sidebar = document.querySelector(".sidebar");
+    if (sidebar) sidebar.classList.toggle("open");
+    return;
+  }
+
+  const nav = target.closest("[data-page], [data-go]");
   if (nav) {
     const dest = nav.dataset.page || nav.dataset.go;
     if (dest) {
-      e.stopImmediatePropagation();
       go(dest);
       return;
     }
   }
-  const c = e.target.closest("[data-case]");
+
+  const c = target.closest("[data-case]");
   if (c) {
-    e.stopImmediatePropagation();
     openCase(c.dataset.case);
   }
-}, true);
+});
 
 if ($("caseBack")) $("caseBack").onclick = () => go("cases");
 if ($("startCaseBtn")) $("startCaseBtn").onclick = startActiveCase;
@@ -346,7 +364,7 @@ function renderBest() {
     if ($("topDropName")) $("topDropName").textContent = g.name;
     if ($("topDropValue")) $("topDropValue").innerHTML = `${g.price} <img src="star.png">`;
     if ($("homeBest")) $("homeBest").textContent = g.price + " ⭐";
-    if (userLine) userLine.textContent = `${best.player || "Игрок"} • ${best.username ? "@" + best.username : ""}`;
+    if (userLine) userLine.textContent = `${best.player || "Игрок"} • ${best.username ? "@" + best.username.replace(/^@+/, "") : ""}`;
     if (timer) timer.textContent = `В топе ещё ${Math.floor(left / 3600)}ч ${Math.floor((left % 3600) / 60)}м`;
   } else {
     if ($("topDropImage")) $("topDropImage").src = "diamond.png";
@@ -404,19 +422,21 @@ function openCase(kind) {
   const c = caseCatalog[kind];
   if (!c) return;
   window.activeCaseKind = kind;
-  $("detailCaseName").textContent = c.name;
-  $("detailCaseTag").textContent = c.tag;
-  $("detailCaseOverline").textContent = "GIFT FARM • CASE DROP";
-  $("detailCaseDescription").textContent = c.description;
-  $("detailCasePrice").innerHTML = c.price ? `<img src="star.png"> ${c.price} <small>ЗВЁЗД</small>` : '<span>FREE</span> БЕСПЛАТНО';
-  $("detailCaseImage").src = c.image;
-  $("caseDetailHero").className = `case-detail-hero detail-${kind}`;
-  $("detailDropsCount").textContent = `${c.pool.length} ПРЕДМЕТОВ`;
-  $("caseDropGrid").innerHTML = c.pool.map((id, i) => {
-    const g = getItem(id), chance = c.weights[i];
-    const label = isStarItem(g) ? `+${g.price} ⭐ на баланс` : `${g.price} ⭐`;
-    return `<div class="case-drop-card"><div class="drop-card-art"><img src="${g.img}" alt="${safe(g.name)}"></div><div class="drop-card-info"><b>${safe(g.name)}</b><small>${label}</small></div><span class="drop-chance">${chance}%</span></div>`;
-  }).join("");
+  if ($("detailCaseName")) $("detailCaseName").textContent = c.name;
+  if ($("detailCaseTag")) $("detailCaseTag").textContent = c.tag;
+  if ($("detailCaseOverline")) $("detailCaseOverline").textContent = "GIFT FARM • CASE DROP";
+  if ($("detailCaseDescription")) $("detailCaseDescription").textContent = c.description;
+  if ($("detailCasePrice")) $("detailCasePrice").innerHTML = c.price ? `<img src="star.png"> ${c.price} <small>ЗВЁЗД</small>` : '<span>FREE</span> БЕСПЛАТНО';
+  if ($("detailCaseImage")) $("detailCaseImage").src = c.image;
+  if ($("caseDetailHero")) $("caseDetailHero").className = `case-detail-hero detail-${kind}`;
+  if ($("detailDropsCount")) $("detailDropsCount").textContent = `${c.pool.length} ПРЕДМЕТОВ`;
+  if ($("caseDropGrid")) {
+    $("caseDropGrid").innerHTML = c.pool.map((id, i) => {
+      const g = getItem(id), chance = c.weights[i];
+      const label = isStarItem(g) ? `+${g.price} ⭐ на баланс` : `${g.price} ⭐`;
+      return `<div class="case-drop-card"><div class="drop-card-art"><img src="${g.img}" alt="${safe(g.name)}"></div><div class="drop-card-info"><b>${safe(g.name)}</b><small>${label}</small></div><span class="drop-chance">${chance}%</span></div>`;
+    }).join("");
+  }
   go("case-detail");
 }
 
