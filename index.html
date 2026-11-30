@@ -54,7 +54,6 @@
       display: block;
     }
 
-    /* Стиль ракеты в духе фото 1 и фото 2 */
     .rocket-panel {
       border-radius: 22px;
       padding: 18px;
@@ -214,7 +213,6 @@
       to { transform: scale(2.1); opacity: 0; }
     }
 
-    /* Эффект взрыва в стиле фото 2 */
     .rocket-explosion {
       position: absolute;
       inset: -12px;
@@ -344,7 +342,6 @@
   </style>
 
   <style>
-    /* Более выразительные кнопки и цены */
     .btn-open, .btn-gold, .btn-glass, .btn-upgrade, .add-balance, .btn-rocket-go {
       font-family: 'Montserrat', sans-serif !important; font-weight: 900 !important;
       letter-spacing: .015em; transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
@@ -616,7 +613,6 @@
             <div class="rocket-vehicle-wrap" id="rocketVehicleWrap">
               <img class="rocket-photo-img" id="rocketPhotoImg" src="rocket.png" alt="Ракета">
 
-              <!-- Взрыв в стиле фото 2 -->
               <div class="rocket-explosion" id="rocketExplosion" aria-hidden="true">
                 <svg viewBox="0 0 140 140">
                   <polygon
@@ -712,7 +708,96 @@
 <script src="app.js?v=5"></script>
 <script>
 (function () {
-  const customCases = {
+  // 1. Проверяем, является ли предмет звёздами (балансом)
+  function isStarBalanceDrop(item) {
+    if (!item) return false;
+    const name = String(item.name || "").toLowerCase();
+    const img = String(item.image || "").toLowerCase();
+    const type = String(item.type || "").toLowerCase();
+    return (
+      type === "stars" ||
+      type === "balance" ||
+      img.includes("star.png") ||
+      name.includes("звёзд") ||
+      name.includes("звезд") ||
+      name.includes("star")
+    );
+  }
+
+  function extractStarsAmount(item) {
+    if (!item) return 0;
+    if (typeof item.stars === "number" && item.stars > 0) return item.stars;
+    if (typeof item.value === "number" && item.value > 0) return item.value;
+    const match = String(item.name || "").match(/\d+/);
+    return match ? parseInt(match[0], 10) : 0;
+  }
+
+  // 2. Перехват localStorage.setItem: если в инвентарь попал дроп "звёзды", сразу зачисляем на баланс и убираем из инвентаря
+  const origSetItem = Storage.prototype.setItem;
+  let isInterceptingStorage = false;
+
+  Storage.prototype.setItem = function (key, value) {
+    if (!isInterceptingStorage && typeof value === "string") {
+      try {
+        const parsed = JSON.parse(value);
+        let convertedStars = 0;
+
+        if (parsed && Array.isArray(parsed.inventory)) {
+          const filteredInv = [];
+          for (const item of parsed.inventory) {
+            if (isStarBalanceDrop(item)) {
+              convertedStars += extractStarsAmount(item);
+            } else {
+              filteredInv.push(item);
+            }
+          }
+          if (convertedStars > 0) {
+            parsed.inventory = filteredInv;
+            if (typeof parsed.balance === "number") {
+              parsed.balance += convertedStars;
+            }
+            value = JSON.stringify(parsed);
+
+            setTimeout(() => {
+              const balEl = document.getElementById("balance");
+              if (balEl && typeof parsed.balance === "number") {
+                balEl.textContent = String(parsed.balance);
+              }
+              const toast = document.getElementById("toast");
+              if (toast) {
+                toast.textContent = `⭐ Начислено +${convertedStars} звёзд на баланс!`;
+                toast.classList.add("show");
+                setTimeout(() => toast.classList.remove("show"), 2600);
+              }
+            }, 0);
+          }
+        } else if (Array.isArray(parsed) && key.toLowerCase().includes("inv")) {
+          const filteredArr = [];
+          for (const item of parsed) {
+            if (isStarBalanceDrop(item)) {
+              convertedStars += extractStarsAmount(item);
+            } else {
+              filteredArr.push(item);
+            }
+          }
+          if (convertedStars > 0) {
+            value = JSON.stringify(filteredArr);
+            setTimeout(() => addStarsToBalance(convertedStars), 0);
+          }
+        }
+      } catch (e) {}
+    }
+
+    isInterceptingStorage = true;
+    try {
+      return origSetItem.call(this, key, value);
+    } finally {
+      isInterceptingStorage = false;
+    }
+  };
+
+  // 3. Единый каталог кейсов со звёздами внутри (синхронизируется с app.js без подмены призов)
+  const fallbackCases = {
     pepe_all_in: {
       name: "Pepe or Bear",
       description: "Pepe или Bear — рискованный кейс ALL IN.",
@@ -753,9 +838,10 @@
       price: 0,
       image: "bear.png",
       drops: [
-        { name: "Мишка", image: "bear.png", chance: "85%", rarity: "common", value: 5 },
-        { name: "Торт", image: "cake.png", chance: "14%", rarity: "rare", value: 15 },
-        { name: "Ракета", image: "rocket.png", chance: "1%", rarity: "epic", value: 25 }
+        { name: "5 Звёзд", image: "star.png", type: "stars", chance: "50%", rarity: "common", value: 5 },
+        { name: "Мишка", image: "bear.png", chance: "35%", rarity: "common", value: 15 },
+        { name: "Торт", image: "cake.png", chance: "14%", rarity: "rare", value: 25 },
+        { name: "Ракета", image: "rocket.png", chance: "1%", rarity: "epic", value: 50 }
       ]
     },
     sweet: {
@@ -765,9 +851,10 @@
       price: 15,
       image: "cake.png",
       drops: [
-        { name: "Мишка", image: "bear.png", chance: "60%", rarity: "common", value: 5 },
-        { name: "Торт", image: "cake.png", chance: "30%", rarity: "rare", value: 15 },
-        { name: "Медальон", image: "locket.png", chance: "10%", rarity: "epic", value: 30 }
+        { name: "10 Звёзд", image: "star.png", type: "stars", chance: "40%", rarity: "common", value: 10 },
+        { name: "Мишка", image: "bear.png", chance: "25%", rarity: "common", value: 15 },
+        { name: "Торт", image: "cake.png", chance: "25%", rarity: "rare", value: 25 },
+        { name: "Медальон", image: "locket.png", chance: "10%", rarity: "epic", value: 50 }
       ]
     },
     rocket: {
@@ -777,9 +864,11 @@
       price: 25,
       image: "rocket.png",
       drops: [
-        { name: "Мишка", image: "bear.png", chance: "55%", rarity: "common", value: 5 },
-        { name: "Ракета", image: "rocket.png", chance: "35%", rarity: "rare", value: 25 },
-        { name: "Кубок", image: "trophy.png", chance: "10%", rarity: "epic", value: 50 }
+        { name: "15 Звёзд", image: "star.png", type: "stars", chance: "35%", rarity: "common", value: 15 },
+        { name: "Мишка", image: "bear.png", chance: "25%", rarity: "common", value: 15 },
+        { name: "Ракета", image: "rocket.png", chance: "25%", rarity: "rare", value: 50 },
+        { name: "Кубок", image: "trophy.png", chance: "10%", rarity: "epic", value: 100 },
+        { name: "250 Звёзд", image: "star.png", type: "stars", chance: "5%", rarity: "legendary", value: 250 }
       ]
     },
     love: {
@@ -789,8 +878,9 @@
       price: 30,
       image: "locket.png",
       drops: [
-        { name: "Торт", image: "cake.png", chance: "50%", rarity: "common", value: 15 },
-        { name: "Медальон", image: "locket.png", chance: "38%", rarity: "rare", value: 30 },
+        { name: "20 Звёзд", image: "star.png", type: "stars", chance: "35%", rarity: "common", value: 20 },
+        { name: "Торт", image: "cake.png", chance: "25%", rarity: "common", value: 25 },
+        { name: "Медальон", image: "locket.png", chance: "28%", rarity: "rare", value: 50 },
         { name: "Кольцо", image: "ring.png", chance: "12%", rarity: "legendary", value: 100 }
       ]
     },
@@ -801,9 +891,10 @@
       price: 50,
       image: "trophy.png",
       drops: [
-        { name: "Ракета", image: "rocket.png", chance: "50%", rarity: "common", value: 25 },
-        { name: "Кубок", image: "trophy.png", chance: "38%", rarity: "rare", value: 50 },
-        { name: "Кольцо", image: "ring.png", chance: "12%", rarity: "legendary", value: 100 }
+        { name: "30 Звёзд", image: "star.png", type: "stars", chance: "35%", rarity: "common", value: 30 },
+        { name: "Ракета", image: "rocket.png", chance: "25%", rarity: "common", value: 50 },
+        { name: "Кубок", image: "trophy.png", chance: "28%", rarity: "rare", value: 100 },
+        { name: "Кольцо", image: "ring.png", chance: "12%", rarity: "legendary", value: 150 }
       ]
     },
     rich: {
@@ -813,9 +904,10 @@
       price: 100,
       image: "ring.png",
       drops: [
-        { name: "Кубок", image: "trophy.png", chance: "55%", rarity: "rare", value: 50 },
-        { name: "Кольцо", image: "ring.png", chance: "35%", rarity: "epic", value: 100 },
-        { name: "Перстень", image: "signet.png", chance: "10%", rarity: "legendary", value: 150 }
+        { name: "60 Звёзд", image: "star.png", type: "stars", chance: "35%", rarity: "common", value: 60 },
+        { name: "Кубок", image: "trophy.png", chance: "25%", rarity: "rare", value: 100 },
+        { name: "Кольцо", image: "ring.png", chance: "30%", rarity: "epic", value: 150 },
+        { name: "Перстень", image: "signet.png", chance: "10%", rarity: "legendary", value: 250 }
       ]
     },
     inferno: {
@@ -825,8 +917,9 @@
       price: 150,
       image: "signet.png",
       drops: [
-        { name: "Кольцо", image: "ring.png", chance: "60%", rarity: "epic", value: 100 },
-        { name: "Перстень", image: "signet.png", chance: "32%", rarity: "legendary", value: 150 },
+        { name: "80 Звёзд", image: "star.png", type: "stars", chance: "35%", rarity: "common", value: 80 },
+        { name: "Кольцо", image: "ring.png", chance: "25%", rarity: "epic", value: 150 },
+        { name: "Перстень", image: "signet.png", chance: "32%", rarity: "legendary", value: 250 },
         { name: "Алмаз", image: "diamond.png", chance: "8%", rarity: "mythic", value: 500 }
       ]
     }
@@ -836,13 +929,30 @@
   let isRenderingDrops = false;
 
   function syncCatalog() {
-    window.caseCatalog = Object.assign({}, customCases, window.caseCatalog || {});
-    Object.keys(customCases).forEach((key) => {
-      window.caseCatalog[key] = Object.assign({}, customCases[key], window.caseCatalog[key] || {});
-      if (!Array.isArray(window.caseCatalog[key].drops) || !window.caseCatalog[key].drops.length) {
-        window.caseCatalog[key].drops = customCases[key].drops;
-      }
+    // Приоритет отдаём данным из app.js, если они уже загружены — чтобы дроп в рулетке на 100% совпадал с карточками!
+    const appCatalog = window.caseCatalog || window.CASES || window.casesData || {};
+    const merged = Object.assign({}, fallbackCases);
+
+    Object.keys(appCatalog).forEach((key) => {
+      const src = appCatalog[key];
+      if (!src) return;
+      const rawDrops = src.drops || src.items || src.prizes || [];
+      merged[key] = Object.assign({}, merged[key] || {}, src, {
+        drops: Array.isArray(rawDrops) && rawDrops.length
+          ? rawDrops.map((d) => ({
+              ...d,
+              name: d.name || d.title || (d.stars ? `${d.stars} Звёзд` : "Подарок"),
+              image: d.image || d.img || (isStarBalanceDrop(d) ? "star.png" : "gift.png"),
+              chance: typeof d.chance === "number" ? d.chance + "%" : (d.chance || (d.weight ? d.weight + "%" : "—")),
+              value: typeof d.value === "number" ? d.value : (typeof d.stars === "number" ? d.stars : 0)
+            }))
+          : (merged[key] ? merged[key].drops : [])
+      });
     });
+
+    window.caseCatalog = merged;
+    if (window.CASES) Object.assign(window.CASES, merged);
+    if (window.casesData) Object.assign(window.casesData, merged);
   }
 
   function renderDropsForCase(caseKey) {
@@ -853,7 +963,7 @@
     const countEl = document.getElementById("detailDropsCount");
     if (!grid) return;
 
-    const info = window.caseCatalog[caseKey] || customCases[caseKey];
+    const info = window.caseCatalog[caseKey] || fallbackCases[caseKey];
     const drops = (info && Array.isArray(info.drops)) ? info.drops : [];
 
     isRenderingDrops = true;
@@ -871,14 +981,17 @@
       grid.innerHTML = drops.map((item) => {
         const rarity = item.rarity || "common";
         const chanceText = item.chance || "—";
-        const valueText = typeof item.value === "number" ? (item.value + " ★") : "";
+        const isStar = isStarBalanceDrop(item);
+        const valueText = typeof item.value === "number" && item.value > 0
+          ? (isStar ? `+${item.value} ★ на баланс` : `${item.value} ★`)
+          : "";
         return `
-          <article class="case-drop-card rarity-${rarity}" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px;border-radius:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
+          <article class="case-drop-card rarity-${rarity}" style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px;border-radius:16px;background:rgba(255,255,255,0.04);border:1px solid ${isStar ? "rgba(245,185,66,0.35)" : "rgba(255,255,255,0.08)"};">
             <div class="drop-chance" style="align-self:flex-end;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.08);">${chanceText}</div>
             <div class="drop-art" style="margin:10px 0;"><img src="${item.image}" alt="${item.name}" style="width:68px;height:68px;object-fit:contain;"></div>
             <div class="drop-meta" style="text-align:center;">
               <b style="display:block;font-size:13px;">${item.name}</b>
-              ${valueText ? `<small style="opacity:0.75;font-size:12px;">${valueText}</small>` : ""}
+              ${valueText ? `<small style="opacity:0.85;font-size:11px;color:${isStar ? "#fbbf24" : "inherit"};">${valueText}</small>` : ""}
             </div>
           </article>
         `;
@@ -888,9 +1001,9 @@
     }
   }
 
-  // ===== ИГРА «РАКЕТА» (10с таймер ставок -> полёт -> взрыв) =====
+  // ===== ИГРА «РАКЕТА» =====
   const rocketState = {
-    phase: "betting", // "betting" | "flying" | "exploded"
+    phase: "betting",
     betCountdown: 10.0,
     timerId: null,
     flightId: null,
@@ -911,8 +1024,10 @@
         const raw = localStorage.getItem(k);
         if (!raw) continue;
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) return parsed;
-        if (parsed && Array.isArray(parsed.inventory) && parsed.inventory.length) return parsed.inventory;
+        if (Array.isArray(parsed) && parsed.length) return parsed.filter((x) => !isStarBalanceDrop(x));
+        if (parsed && Array.isArray(parsed.inventory) && parsed.inventory.length) {
+          return parsed.inventory.filter((x) => !isStarBalanceDrop(x));
+        }
       } catch (e) {}
     }
 
@@ -983,6 +1098,7 @@
   }
 
   function addStarsToBalance(amount) {
+    if (!amount || amount <= 0) return;
     const balEl = document.getElementById("balance");
     const current = parseInt((balEl?.textContent || "0").replace(/\D+/g, ""), 10) || 0;
     const next = current + amount;
@@ -1088,15 +1204,9 @@
     }
 
     const roll = Math.random();
-    if (roll < 0.04) {
-      return Number((40 + Math.random() * 60).toFixed(2));
-    }
-    if (roll < 0.14) {
-      return Number((10 + Math.random() * 30).toFixed(2));
-    }
-    if (roll < 0.30) {
-      return Number((5 + Math.random() * 5).toFixed(2));
-    }
+    if (roll < 0.04) return Number((40 + Math.random() * 60).toFixed(2));
+    if (roll < 0.14) return Number((10 + Math.random() * 30).toFixed(2));
+    if (roll < 0.30) return Number((5 + Math.random() * 5).toFixed(2));
     return Number((1.15 + Math.random() * 2.65).toFixed(2));
   }
 
@@ -1419,7 +1529,7 @@
 
       showPage("case-detail");
 
-      const info = window.caseCatalog[caseKey] || customCases[caseKey];
+      const info = window.caseCatalog[caseKey] || fallbackCases[caseKey];
       if (info) {
         const nameEl = document.getElementById("detailCaseName");
         const descEl = document.getElementById("detailCaseDescription");
@@ -1477,5 +1587,4 @@
 })();
 </script>
 </body>
-</html>
 </html>
