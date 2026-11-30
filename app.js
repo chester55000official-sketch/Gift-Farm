@@ -131,8 +131,6 @@ function applyProfileToDOM() {
   if ($("profileName")) $("profileName").textContent = fullName;
   if ($("profileUsername")) $("profileUsername").textContent = usernameText;
 
-  // Telegram photo_url может отсутствовать.
-  // При ошибке загрузки возвращаем стандартную картинку.
   ["sideAvatar", "topAvatar", "profileAvatar"].forEach(id => {
     const img = $(id);
     if (!img) return;
@@ -157,7 +155,6 @@ function applyProfileToDOM() {
 }
 
 function initUser() {
-  // Повторно читаем Telegram WebApp, если SDK загрузился позже.
   tg = window.Telegram?.WebApp || tg;
 
   if (tg) {
@@ -570,7 +567,6 @@ const caseCatalog = {
 };
 
 window.caseCatalog = caseCatalog;
-
 function openCase(kind) {
   if (caseBusy) return;
 
@@ -638,7 +634,6 @@ function startActiveCase() {
       $("verifyNick").onclick = () => verifyNick();
       return;
     }
-        }
 
     openFreeCase();
     return;
@@ -672,13 +667,7 @@ async function verifyNick() {
 
   if (remaining > 0) {
     closeModal();
-    showModal(`
-      <div class="modal-kicker">БЕСПЛАТНЫЙ КЕЙС</div>
-      <h2>Кейс «За Ник»</h2>
-      <p>Ты уже открывал этот кейс.</p>
-      <p><b>Следующее открытие через:</b></p>
-      <h2>${formatCooldown(remaining)}</h2>
-    `);
+    showModal(`<div class="modal-kicker">БЕСПЛАТНЫЙ КЕЙС</div><h2>Кейс «За Ник»</h2><p>Ты уже открывал этот кейс.</p><p><b>Следующее открытие через:</b></p><h2>${formatCooldown(remaining)}</h2>`);
     return;
   }
 
@@ -694,27 +683,13 @@ function playCase(name, cost, pool, weights) {
   }
 
   if (cost) state.balance -= cost;
-
   caseBusy = true;
 
   const win = weighted(pool, weights);
-  const sequence = Array.from({ length: 27 }, () =>
-    getItem(weighted(pool, weights))
-  );
-
+  const sequence = Array.from({ length: 27 }, () => getItem(weighted(pool, weights)));
   sequence[22] = getItem(win);
 
-  const html = `
-    <div class="modal-kicker">GIFT FARM • CASE OPENING</div>
-    <h2>${name}</h2>
-    <p>Лови свой подарок — прокрутка уже началась!</p>
-    <div class="roulette-frame">
-      <div class="roulette-strip" id="rouletteStrip">
-        ${sequence.map(g => `<img src="${g.img}">`).join("")}
-      </div>
-    </div>
-    <p style="text-align:center">Удачи! ✦</p>
-  `;
+  const html = `<div class="modal-kicker">GIFT FARM • CASE OPENING</div><h2>${name}</h2><p>Лови свой подарок — прокрутка уже началась!</p><div class="roulette-frame"><div class="roulette-strip" id="rouletteStrip">${sequence.map(g => `<img src="${g.img}">`).join("")}</div></div><p style="text-align:center">Удачи! ✦</p>`;
 
   showModal(html);
 
@@ -744,38 +719,16 @@ function award(id, caseName) {
 
   if (starReward) {
     state.balance += g.price;
-    state.activity.push(
-      `Открыт кейс «${caseName}» — начислено +${g.price} ⭐ на баланс`
-    );
-
+    state.activity.push(`Открыт кейс «${caseName}» — начислено +${g.price} ⭐ на баланс`);
     save();
 
-    showModal(`
-      <div class="win-result">
-        <div class="modal-kicker">ЗВЁЗДЫ НА БАЛАНС</div>
-        <img src="${g.img}">
-        <h2>${g.name}</h2>
-        <div class="win-value">+${g.price} ⭐</div>
-        <p>Звёзды зачислены напрямую на твой баланс.</p>
-        <button class="btn-gold modal-full" id="winOk">Отлично!</button>
-      </div>
-    `);
+    showModal(`<div class="win-result"><div class="modal-kicker">ЗВЁЗДЫ НА БАЛАНС</div><img src="${g.img}"><h2>${g.name}</h2><div class="win-value">+${g.price} ⭐</div><p>Звёзды зачислены напрямую на твой баланс.</p><button class="btn-gold modal-full" id="winOk">Отлично!</button></div>`);
   } else {
     state.inventory.push(id);
     state.activity.push(`Открыт кейс «${caseName}» — выпал ${g.name}`);
-
     save();
 
-    showModal(`
-      <div class="win-result">
-        <div class="modal-kicker">ТВОЙ ДРОП</div>
-        <img src="${g.img}">
-        <h2>${g.name}</h2>
-        <div class="win-value">${g.price} ⭐</div>
-        <p>Предмет добавлен в твой инвентарь.</p>
-        <button class="btn-gold modal-full" id="winOk">Отлично!</button>
-      </div>
-    `);
+    showModal(`<div class="win-result"><div class="modal-kicker">ТВОЙ ДРОП</div><img src="${g.img}"><h2>${g.name}</h2><div class="win-value">${g.price} ⭐</div><p>Предмет добавлен в твой инвентарь.</p><button class="btn-gold modal-full" id="winOk">Отлично!</button></div>`);
   }
 
   if ($("winOk")) $("winOk").onclick = closeModal;
@@ -791,48 +744,30 @@ function closeModal() {
 }
 
 if ($("modalClose")) $("modalClose").onclick = closeModal;
-
-if ($("modal")) {
-  $("modal").onclick = e => {
-    if (e.target === $("modal")) closeModal();
-  };
-}
-
+if ($("modal")) $("modal").onclick = e => {
+  if (e.target === $("modal")) closeModal();
+};
 function renderUpgrade() {
   if ($("sourcePicker")) {
     $("sourcePicker").innerHTML = state.inventory.length
       ? state.inventory.map((id, i) => {
           const g = getItem(id);
-          return `<button class="pick-item ${selectedSource === i ? "selected" : ""}" data-source="${i}">
-            <img src="${g.img}">
-            <b>${g.name}</b>
-            <small>${g.price} ⭐</small>
-          </button>`;
+          return `<button class="pick-item ${selectedSource === i ? "selected" : ""}" data-source="${i}"><img src="${g.img}"><b>${g.name}</b><small>${g.price} ⭐</small></button>`;
         }).join("")
       : '<div class="feed-empty">Инвентарь пуст</div>';
 
-    $("sourcePicker").querySelectorAll("[data-source]").forEach(b => {
-      b.onclick = () => {
-        selectedSource = Number(b.dataset.source);
-        updateUpgrade();
-      };
+    $("sourcePicker").querySelectorAll("[data-source]").forEach(b => b.onclick = () => {
+      selectedSource = Number(b.dataset.source);
+      updateUpgrade();
     });
   }
 
   if ($("targetPicker")) {
-    $("targetPicker").innerHTML = items.filter(g => g.price > 1).map(g =>
-      `<button class="pick-item ${selectedTarget === g.id ? "selected" : ""}" data-target="${g.id}">
-        <img src="${g.img}">
-        <b>${g.name}</b>
-        <small>${g.price} ⭐</small>
-      </button>`
-    ).join("");
+    $("targetPicker").innerHTML = items.filter(g => g.price > 1).map(g => `<button class="pick-item ${selectedTarget === g.id ? "selected" : ""}" data-target="${g.id}"><img src="${g.img}"><b>${g.name}</b><small>${g.price} ⭐</small></button>`).join("");
 
-    $("targetPicker").querySelectorAll("[data-target]").forEach(b => {
-      b.onclick = () => {
-        selectedTarget = b.dataset.target;
-        updateUpgrade();
-      };
+    $("targetPicker").querySelectorAll("[data-target]").forEach(b => b.onclick = () => {
+      selectedTarget = b.dataset.target;
+      updateUpgrade();
     });
   }
 
@@ -840,25 +775,16 @@ function renderUpgrade() {
 }
 
 function updateUpgrade() {
-  const s = selectedSource !== null
-    ? getItem(state.inventory[selectedSource])
-    : null;
+  const s = selectedSource !== null ? getItem(state.inventory[selectedSource]) : null;
+  const t = selectedTarget ? getItem(selectedTarget) : null;
 
-  const t = selectedTarget
-    ? getItem(selectedTarget)
-    : null;
+  if ($("sourceSlot")) $("sourceSlot").innerHTML = s
+    ? `<div class="slot-item"><img src="${s.img}"><b>${s.name}</b><small>${s.price} ⭐</small></div>`
+    : '<div class="slot-placeholder"><span>＋</span><b>Выбери предмет</b><small>Из своего инвентаря</small></div>';
 
-  if ($("sourceSlot")) {
-    $("sourceSlot").innerHTML = s
-      ? `<div class="slot-item"><img src="${s.img}"><b>${s.name}</b><small>${s.price} ⭐</small></div>`
-      : '<div class="slot-placeholder"><span>＋</span><b>Выбери предмет</b><small>Из своего инвентаря</small></div>';
-  }
-
-  if ($("targetSlot")) {
-    $("targetSlot").innerHTML = t
-      ? `<div class="slot-item"><img src="${t.img}"><b>${t.name}</b><small>${t.price} ⭐</small></div>`
-      : '<div class="slot-placeholder"><span>✧</span><b>Выбери цель</b><small>Которую хочешь получить</small></div>';
-  }
+  if ($("targetSlot")) $("targetSlot").innerHTML = t
+    ? `<div class="slot-item"><img src="${t.img}"><b>${t.name}</b><small>${t.price} ⭐</small></div>`
+    : '<div class="slot-placeholder"><span>✧</span><b>Выбери цель</b><small>Которую хочешь получить</small></div>';
 
   let chance = s && t && t.price > s.price
     ? Math.max(1, Math.min(95, Math.floor(s.price / t.price * 90)))
@@ -870,8 +796,9 @@ function updateUpgrade() {
 
   if ($("upgradeBtn")) {
     $("upgradeBtn").disabled = !(s && t && t.price > s.price);
-    $("upgradeBtn").textContent =
-      s && t && t.price > s.price ? "↗  УЛУЧШИТЬ" : "ВЫБЕРИ ПРЕДМЕТЫ";
+    $("upgradeBtn").textContent = s && t && t.price > s.price
+      ? "↗  УЛУЧШИТЬ"
+      : "ВЫБЕРИ ПРЕДМЕТЫ";
   }
 
   document.querySelectorAll(".chance-presets button").forEach(b =>
@@ -879,64 +806,45 @@ function updateUpgrade() {
   );
 }
 
-document.querySelectorAll(".chance-presets button").forEach(b => {
-  b.onclick = () => {
-    chosenChance = Number(b.dataset.chance);
-    updateUpgrade();
-  };
+document.querySelectorAll(".chance-presets button").forEach(b => b.onclick = () => {
+  chosenChance = Number(b.dataset.chance);
+  updateUpgrade();
 });
 
-if ($("upgradeBtn")) {
-  $("upgradeBtn").onclick = () => {
-    if (selectedSource === null || !selectedTarget) return;
+if ($("upgradeBtn")) $("upgradeBtn").onclick = () => {
+  if (selectedSource === null || !selectedTarget) return;
 
-    const from = state.inventory[selectedSource];
-    const to = selectedTarget;
-    const a = getItem(from);
-    const b = getItem(to);
+  const from = state.inventory[selectedSource];
+  const to = selectedTarget;
+  const a = getItem(from);
+  const b = getItem(to);
 
-    if (b.price <= a.price) return;
+  if (b.price <= a.price) return;
 
-    const chance = Math.min(
-      95,
-      Math.floor(a.price / b.price * 90),
-      chosenChance || 95
-    );
+  const chance = Math.min(95, Math.floor(a.price / b.price * 90), chosenChance || 95);
 
-    state.inventory.splice(selectedSource, 1);
+  state.inventory.splice(selectedSource, 1);
 
-    if (Math.random() * 100 < chance) {
-      state.inventory.push(to);
-      state.upgrades++;
-      state.activity.push(`Успешный апгрейд: ${a.name} → ${b.name}`);
-      toast("Успех! Предмет улучшен");
-    } else {
-      state.activity.push(`Апгрейд не прошёл: ${a.name} потерян`);
-      toast("Не повезло — предмет сгорел");
-    }
+  if (Math.random() * 100 < chance) {
+    state.inventory.push(to);
+    state.upgrades++;
+    state.activity.push(`Успешный апгрейд: ${a.name} → ${b.name}`);
+    toast("Успех! Предмет улучшен");
+  } else {
+    state.activity.push(`Апгрейд не прошёл: ${a.name} потерян`);
+    toast("Не повезло — предмет сгорел");
+  }
 
-    selectedSource = null;
-    selectedTarget = null;
-    chosenChance = null;
+  selectedSource = null;
+  selectedTarget = null;
+  chosenChance = null;
 
-    save();
-    renderUpgrade();
-  };
-}
+  save();
+  renderUpgrade();
+};
 
 function openDeposit() {
-  showModal(`
-    <div class="modal-kicker">ПОПОЛНЕНИЕ БАЛАНСА</div>
-    <h2>Пополни звёзды</h2>
-    <p>Укажи любую сумму Telegram Stars и, если есть, промокод.</p>
-    <label>Количество звёзд</label>
-    <input id="depositAmount" type="number" min="1" max="100000" placeholder="Например, 549">
-    <label>Промокод</label>
-    <input id="depositPromo" placeholder="Например, GHOST">
-    <button class="btn-gold modal-full" id="payBtn">Перейти к оплате →</button>
-    <p>В этой сборке оплата включается после подключения backend. Не вводи токен бота на сайте.</p>
-  `);
-
+  showModal(`<div class="modal-kicker">ПОПОЛНЕНИЕ БАЛАНСА</div><h2>Пополни звёзды</h2><p>Укажи любую сумму Telegram Stars и, если есть, промокод.</p><label>Количество звёзд</label><input id="depositAmount" type="number" min="1" max="100000" placeholder="Например, 549"><label>Промокод</label><input id="depositPromo" placeholder="Например, GHOST"><button class="btn-gold modal-full" id="payBtn">Перейти к оплате →</button><p>В этой сборке оплата включается после подключения backend. Не вводи токен бота на сайте.</p>`);
   if ($("payBtn")) $("payBtn").onclick = submitDeposit;
 }
 
@@ -948,7 +856,6 @@ async function api(path, data) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data)
   });
-
   return r.json();
 }
 
@@ -975,9 +882,7 @@ async function submitDeposit() {
 
     if (r.invoice_link && tg?.openInvoice) {
       tg.openInvoice(r.invoice_link, status => {
-        if (status === "paid") {
-          toast("Оплата прошла. Баланс синхронизируется сервером.");
-        }
+        if (status === "paid") toast("Оплата прошла. Баланс синхронизируется сервером.");
       });
     } else if (r.invoice_link) {
       location.href = r.invoice_link;
@@ -989,67 +894,60 @@ async function submitDeposit() {
   }
 }
 
-if ($("copyRef")) {
-  $("copyRef").onclick = () => {
-    const v = $("refLink").value;
+if ($("copyRef")) $("copyRef").onclick = () => {
+  const v = $("refLink").value;
 
-    if (!tg) {
-      toast("Открой приложение в Telegram");
+  if (!tg) {
+    toast("Открой приложение в Telegram");
+    return;
+  }
+
+  navigator.clipboard?.writeText(v)
+    .then(() => toast("Ссылка скопирована"))
+    .catch(() => toast("Не удалось скопировать ссылку"));
+};
+
+if ($("createPromo")) $("createPromo").onclick = async () => {
+  if (!isAdmin()) {
+    toast("Нет доступа");
+    return;
+  }
+
+  const code = $("promoCode").value.trim().toUpperCase();
+  const amount = Number($("promoAmount").value);
+  const uses = Number($("promoUses").value);
+
+  if (!/^[A-Z0-9_-]{3,24}$/.test(code)
+    || !Number.isInteger(amount)
+    || amount < 1
+    || !Number.isInteger(uses)
+    || uses < 1) {
+    toast("Проверь данные промокода");
+    return;
+  }
+
+  if (API) {
+    try {
+      const r = await api("/api/admin/promo", {
+        initData: tg?.initData,
+        code,
+        amount,
+        uses
+      });
+
+      if (!r.ok) throw Error(r.error);
+    } catch (e) {
+      toast("Сервер не подтвердил создание промокода");
       return;
     }
+  }
 
-    navigator.clipboard?.writeText(v)
-      .then(() => toast("Ссылка скопирована"))
-      .catch(() => toast("Не удалось скопировать ссылку"));
-  };
-}
+  state.promos.push({ code, amount, uses });
+  save();
 
-if ($("createPromo")) {
-  $("createPromo").onclick = async () => {
-    if (!isAdmin()) {
-      toast("Нет доступа");
-      return;
-    }
-
-    const code = $("promoCode").value.trim().toUpperCase();
-    const amount = Number($("promoAmount").value);
-    const uses = Number($("promoUses").value);
-
-    if (!/^[A-Z0-9_-]{3,24}$/.test(code)
-      || !Number.isInteger(amount)
-      || amount < 1
-      || !Number.isInteger(uses)
-      || uses < 1) {
-      toast("Проверь данные промокода");
-      return;
-    }
-
-    if (API) {
-      try {
-        const r = await api("/api/admin/promo", {
-          initData: tg?.initData,
-          code,
-          amount,
-          uses
-        });
-
-        if (!r.ok) throw Error(r.error);
-      } catch (e) {
-        toast("Сервер не подтвердил создание промокода");
-        return;
-      }
-    }
-
-    state.promos.push({ code, amount, uses });
-    save();
-
-    if ($("promoMessage")) {
-      $("promoMessage").textContent = "Промокод добавлен в демо-список.";
-    }
-
-    toast("Промокод создан");
-  };
-}
+  if ($("promoMessage")) $("promoMessage").textContent = "Промокод добавлен в демо-список.";
+  toast("Промокод создан");
+};
 
 function renderPromos() {
   if (!$("promoList")) return;
